@@ -233,8 +233,8 @@ class Controller
             throw new \RuntimeException('Failed to upload file.');
         }
 
-        // Also copy to public/assets/uploads for direct static serving
-        $publicDir = dirname(__DIR__, 2) . '/public/assets/uploads/' . trim($targetDir, '/');
+        // Also copy to assets/uploads for direct static serving
+        $publicDir = dirname(__DIR__, 2) . '/assets/uploads/' . trim($targetDir, '/');
         if (!is_dir($publicDir)) {
             @mkdir($publicDir, 0755, true);
         }

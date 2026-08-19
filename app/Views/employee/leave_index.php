@@ -10,7 +10,10 @@
 <div class="row mb-4 fade-in">
     <?php if (empty($leaveBalances)): ?>
         <div class="col-12">
-            <div class="alert alert-info border border-info-subtle bg-info-subtle text-info mb-0">No leave balances set for this year.</div>
+            <div class="alert alert-warning border border-warning-subtle bg-warning-subtle text-dark mb-0 d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-triangle-fill text-warning fs-5"></i>
+                <span>HR has not assigned your annual leave quotas for this year yet. You will be able to apply once HR assigns leave days to your account.</span>
+            </div>
         </div>
     <?php else: ?>
         <?php foreach ($leaveBalances as $bal): ?>

@@ -20,10 +20,6 @@ class ProjectManagerController extends Controller
         $userId = Session::get('user_id');
         $db = Database::getInstance();
 
-        if (hasRole('admin') || hasRole('hr')) {
-            return $db->fetchAll("SELECT * FROM `groups` ORDER BY name ASC");
-        }
-
         return $db->fetchAll("SELECT * FROM `groups` WHERE manager_id = ? ORDER BY name ASC", [$userId]);
     }
 
@@ -95,7 +91,10 @@ class ProjectManagerController extends Controller
         $inGroupsClause = implode(',', array_map('intval', $groupIds));
 
         $members = $db->fetchAll(
-            "SELECT u.*, gm.group_id, g.name as group_name, gm.joined_at FROM users u
+            "SELECT u.*, gm.group_id, g.name as group_name, gm.joined_at,
+             (SELECT COUNT(*) FROM tasks WHERE assigned_to_user_id = u.id AND assigned_to_group_id = gm.group_id) as total_tasks,
+             (SELECT COUNT(*) FROM tasks WHERE assigned_to_user_id = u.id AND assigned_to_group_id = gm.group_id AND status = 'done') as completed_tasks
+             FROM users u
              INNER JOIN group_members gm ON u.id = gm.user_id
              INNER JOIN `groups` g ON gm.group_id = g.id
              WHERE gm.group_id IN ({$inGroupsClause})

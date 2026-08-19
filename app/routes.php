@@ -124,10 +124,13 @@ $router->group(['prefix' => '/hr', 'middleware' => ['auth', 'csrf', 'role:hr']],
     $router->get('/shifts', 'HRController@shifts');
     $router->post('/shifts/create', 'HRController@createShift');
 
-    // Leave management
+    // Leave management & allocations
     $router->get('/leave-requests', 'LeaveController@hrIndex');
     $router->post('/leave-requests/{id}/approve', 'LeaveController@approve');
     $router->post('/leave-requests/{id}/reject', 'LeaveController@reject');
+    $router->post('/leave-allocations/general', 'LeaveController@setGeneralAllocation');
+    $router->post('/leave-allocations/specific', 'LeaveController@setSpecificAllocation');
+    $router->post('/leave-allocations/{id}/delete', 'LeaveController@deleteSpecificAllocation');
 
     // Reports & Analytics
     $router->get('/reports', 'ReportController@index');
@@ -157,10 +160,14 @@ $router->group(['prefix' => '/accountant', 'middleware' => ['auth', 'csrf', 'rol
 
     // Salary Management
     $router->get('/salaries', 'AccountantController@salaries');
+    $router->post('/salaries/generate-slip', 'AccountantController@generateSalarySlip');
+    $router->get('/salaries/slip/{id}/preview', 'AccountantController@previewSalarySlip');
+    $router->get('/salaries/slip/{id}/pdf', 'AccountantController@downloadSalarySlipPDF');
 
     // Financial Reports
     $router->get('/reports', 'AccountantController@reports');
     $router->get('/reports/export-csv', 'AccountantController@exportReportCSV');
+    $router->get('/reports/export-pdf', 'AccountantController@exportReportPDF');
 });
 
 // ========================================
@@ -221,6 +228,8 @@ $router->group(['prefix' => '/shared', 'middleware' => ['auth', 'csrf']], functi
     $router->get('/profile/edit', 'ProfileController@edit');
     $router->post('/profile/edit', 'ProfileController@update');
     $router->post('/profile/change-password', 'ProfileController@changePassword');
+
+    // Group Messages routes moved outside this prefix
     $router->post('/profile/upload-avatar', 'ProfileController@uploadAvatar');
     $router->post('/profile/switch-role', 'ProfileController@switchRole');
 
@@ -244,6 +253,14 @@ $router->group(['prefix' => '/shared', 'middleware' => ['auth', 'csrf']], functi
     $router->get('/notifications', 'NotificationController@index');
     $router->post('/notifications/{id}/read', 'NotificationController@markRead');
     $router->post('/notifications/mark-all-read', 'NotificationController@markAllRead');
+});
+
+// ========================================
+// GROUP DISCUSSIONS (any authenticated user)
+// ========================================
+$router->group(['prefix' => '/groups', 'middleware' => ['auth', 'csrf']], function ($router) {
+    $router->get('/{groupId}/messages', 'MessageController@groupMessages');
+    $router->post('/messages/send', 'MessageController@sendMessage');
 });
 
 // ========================================

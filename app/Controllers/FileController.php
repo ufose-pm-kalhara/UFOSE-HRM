@@ -17,7 +17,7 @@ class FileController extends Controller
         // Extract clean filename and relative subpath if provided
         $cleanFilename = basename($filename);
         $baseDir = dirname(__DIR__, 2) . '/storage/uploads/';
-        $publicDir = dirname(__DIR__, 2) . '/public/assets/uploads/';
+        $publicDir = dirname(__DIR__, 2) . '/assets/uploads/';
 
         // Check potential storage and public asset locations
         $possiblePaths = [
@@ -48,7 +48,7 @@ class FileController extends Controller
         }
 
         // Fallback to default avatar SVG if file doesn't exist
-        $defaultAvatar = dirname(__DIR__, 2) . '/public/assets/img/default-avatar.svg';
+        $defaultAvatar = dirname(__DIR__, 2) . '/assets/img/default-avatar.svg';
         if (file_exists($defaultAvatar)) {
             header("Content-Type: image/svg+xml");
             readfile($defaultAvatar);

@@ -1,4 +1,3 @@
-<!-- Accountant Hero Banner -->
 <div class="row mb-4 fade-in">
     <div class="col-12">
         <div class="dashboard-hero-card">
@@ -9,7 +8,7 @@
                 <p class="hero-description">Manage project budgets, staff salaries, company allocations, expenses,<br>and profit entries with real-time financial tracking.</p>
             </div>
             <div class="hero-image-container">
-                <img src="<?= asset('img/loginbgre.png') ?>" alt="Forest Illustration" class="hero-bg-img">
+                <img src="<?= asset('img/loginbgre.png') ?>" alt="Financial Illustration" class="hero-bg-img">
             </div>
         </div>
     </div>

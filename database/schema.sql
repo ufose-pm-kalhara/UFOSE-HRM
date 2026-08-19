@@ -388,3 +388,20 @@ CREATE TABLE IF NOT EXISTS `project_phases` (
   CONSTRAINT `fk_pp_project` FOREIGN KEY (`project_id`) REFERENCES `projects`(`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- -----------------------------------------------------------
+-- 18. GROUP MESSAGES (Conversations & Replies)
+-- -----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `group_messages` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `group_id` INT UNSIGNED NOT NULL,
+  `sender_id` INT UNSIGNED NOT NULL,
+  `receiver_id` INT UNSIGNED NULL, -- NULL if broadcasted/shared with the whole group
+  `parent_id` INT UNSIGNED NULL, -- For threading (replies)
+  `body` TEXT NOT NULL,
+  `is_public_room` TINYINT(1) DEFAULT 0, -- 1: everyone can see, 0: direct message or private reply
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT `fk_gmsg_group` FOREIGN KEY (`group_id`) REFERENCES `groups`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_gmsg_sender` FOREIGN KEY (`sender_id`) REFERENCES `users`(`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_gmsg_receiver` FOREIGN KEY (`receiver_id`) REFERENCES `users`(`id`) ON DELETE SET NULL,
+  CONSTRAINT `fk_gmsg_parent` FOREIGN KEY (`parent_id`) REFERENCES `group_messages`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB;

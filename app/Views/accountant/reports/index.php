@@ -3,10 +3,16 @@
         <h2 class="h4 mb-1 fw-bold text-dark-title">Financial Reports</h2>
         <p class="text-secondary mb-0 fs-sm">Financial overview, monthly trends, and project-wise profit/loss analysis</p>
     </div>
-    <a href="<?= url('accountant/reports/export-csv') ?>" class="btn btn-success d-flex align-items-center gap-2">
-        <i class="bi bi-download"></i>
-        <span>Export CSV</span>
-    </a>
+    <div class="d-flex gap-2">
+        <a href="<?= url('accountant/reports/export-csv') ?>" class="btn btn-outline-success d-flex align-items-center gap-2">
+            <i class="bi bi-file-earmark-spreadsheet"></i>
+            <span>Export CSV</span>
+        </a>
+        <a href="<?= url('accountant/reports/export-pdf') ?>" class="btn btn-success d-flex align-items-center gap-2">
+            <i class="bi bi-file-earmark-pdf"></i>
+            <span>Export PDF</span>
+        </a>
+    </div>
 </div>
 
 <!-- Financial Overview Cards -->

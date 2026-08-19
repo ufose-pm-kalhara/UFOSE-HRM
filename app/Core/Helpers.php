@@ -147,15 +147,15 @@ function avatar(?string $path): string
         // Strip any duplicated leading slashes
         $cleanPath = ltrim($path, '/');
 
-        $publicFilePath = dirname(__DIR__, 2) . '/public/assets/uploads/' . $cleanPath;
+        $publicFilePath = dirname(__DIR__, 2) . '/assets/uploads/' . $cleanPath;
         $storageFilePath = dirname(__DIR__, 2) . '/storage/uploads/' . $cleanPath;
 
-        // If file exists in public/assets/uploads, serve directly as static asset
+        // If file exists in assets/uploads, serve directly as static asset
         if (file_exists($publicFilePath)) {
             return asset('uploads/' . $cleanPath);
         }
 
-        // If file exists in storage/uploads, sync copy to public/assets/uploads and serve
+        // If file exists in storage/uploads, sync copy to assets/uploads and serve
         if (file_exists($storageFilePath)) {
             $publicDir = dirname($publicFilePath);
             if (!is_dir($publicDir)) {

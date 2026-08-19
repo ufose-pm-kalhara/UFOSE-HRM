@@ -19,7 +19,7 @@
     </div>
     <div class="audit-card-body p-4">
         <form action="<?= url('accountant/ledger') ?>" method="GET" class="row g-3 align-items-end">
-            <div class="col-md-9">
+            <div class="col-md-8">
                 <label for="type" class="form-label fs-xs fw-bold text-uppercase text-secondary">Entry Type</label>
                 <select name="type" id="type" class="form-select">
                     <option value="">All Entry Types</option>
@@ -30,8 +30,11 @@
                     <option value="income" <?= $typeFilter === 'income' ? 'selected' : '' ?>>Client Incomes</option>
                 </select>
             </div>
-            <div class="col-md-3">
-                <button type="submit" class="btn btn-success w-100 py-2"><i class="bi bi-search me-1"></i> Filter Ledger</button>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-success flex-grow-1 py-2"><i class="bi bi-funnel me-1"></i> Filter</button>
+                <?php if ($typeFilter): ?>
+                    <a href="<?= url('accountant/ledger') ?>" class="btn btn-outline-secondary py-2" title="Reset Filters"><i class="bi bi-x-circle"></i></a>
+                <?php endif; ?>
             </div>
         </form>
     </div>

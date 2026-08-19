@@ -94,12 +94,15 @@ function fetchRecentNotifications() {
                 container.innerHTML = '';
                 data.notifications.forEach(n => {
                     const item = document.createElement('div');
-                    item.className = 'dropdown-item p-3 border-bottom border-color ' + (!n.is_read ? 'bg-success-subtle' : '');
+                    item.className = 'dropdown-item p-3 border-bottom border-color d-flex justify-content-between align-items-center ' + (!n.is_read ? 'bg-success-subtle' : '');
                     if (!n.is_read) {
                         item.style.background = 'rgba(0, 238, 0, 0.02)';
                     }
                     item.style.whiteSpace = 'normal';
                     item.style.borderBottom = '1px solid var(--border-color)';
+                    
+                    const textContainer = document.createElement('div');
+                    textContainer.className = 'flex-grow-1 pe-2';
                     
                     const title = document.createElement('div');
                     title.className = 'fw-bold fs-xs text-primary';
@@ -109,12 +112,32 @@ function fetchRecentNotifications() {
                     msg.className = 'text-secondary fs-xxs mt-1';
                     msg.textContent = n.message;
 
-                    item.appendChild(title);
-                    item.appendChild(msg);
+                    textContainer.appendChild(title);
+                    textContainer.appendChild(msg);
+                    item.appendChild(textContainer);
+                    
+                    // Mark as read eye button
+                    if (!n.is_read) {
+                        const btn = document.createElement('button');
+                        btn.className = 'btn btn-sm btn-outline-secondary rounded-circle px-2 py-1';
+                        btn.innerHTML = '<i class="bi bi-eye"></i>';
+                        btn.title = 'Mark as read';
+                        btn.onclick = (e) => {
+                            e.stopPropagation();
+                            fetch(url('shared/notifications/' + n.id + '/read'), {
+                                method: 'POST',
+                                headers: {
+                                    'X-CSRF-TOKEN': window.csrfToken
+                                }
+                            }).then(() => fetchUnreadNotifications());
+                        };
+                        item.appendChild(btn);
+                    }
                     
                     if (n.link) {
                         item.style.cursor = 'pointer';
-                        item.onclick = () => {
+                        item.onclick = (e) => {
+                            if (e.target.closest('button')) return;
                             window.location.href = n.link;
                         };
                     }

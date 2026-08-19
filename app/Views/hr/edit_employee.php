@@ -11,7 +11,7 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="name" class="form-label text-primary">Full Name</label>
-                            <input type="text" class="form-control bg-input border-color text-primary" id="name" name="name" value="<?= e(old('name', $employee['name'])) ?>" required>
+                            <input type="text" class="form-control bg-input border-color text-primary" id="name" name="name" value="<?= e(old('name', $employee['name'] ?? '')) ?>" required>
                             <?php if (isset($errors['name'])): ?>
                                 <div class="text-danger fs-sm mt-1"><?= e($errors['name']) ?></div>
                             <?php endif; ?>
@@ -26,7 +26,7 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="phone" class="form-label text-primary">Phone Number</label>
-                            <input type="text" class="form-control bg-input border-color text-primary" id="phone" name="phone" value="<?= e(old('phone', $employee['phone'])) ?>">
+                            <input type="text" class="form-control bg-input border-color text-primary" id="phone" name="phone" value="<?= e(old('phone', $employee['phone'] ?? '')) ?>">
                             <?php if (isset($errors['phone'])): ?>
                                 <div class="text-danger fs-sm mt-1"><?= e($errors['phone']) ?></div>
                             <?php endif; ?>
@@ -34,7 +34,7 @@
 
                         <div class="col-md-6 mb-3">
                             <label for="position" class="form-label text-primary">Position / Job Title</label>
-                            <input type="text" class="form-control bg-input border-color text-primary" id="position" name="position" value="<?= e(old('position', $employee['position'])) ?>" required>
+                            <input type="text" class="form-control bg-input border-color text-primary" id="position" name="position" value="<?= e(old('position', $employee['position'] ?? '')) ?>" required>
                             <?php if (isset($errors['position'])): ?>
                                 <div class="text-danger fs-sm mt-1"><?= e($errors['position']) ?></div>
                             <?php endif; ?>
@@ -43,13 +43,13 @@
 
                     <div class="mb-3">
                         <label for="address" class="form-label text-primary">Home Address</label>
-                        <textarea class="form-control bg-input border-color text-primary" id="address" name="address" rows="2"><?= e(old('address', $employee['address'])) ?></textarea>
+                        <textarea class="form-control bg-input border-color text-primary" id="address" name="address" rows="2"><?= e(old('address', $employee['address'] ?? '')) ?></textarea>
                     </div>
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="hire_date" class="form-label text-primary">Hire Date</label>
-                            <input type="date" class="form-control bg-input border-color text-primary" id="hire_date" name="hire_date" value="<?= e(old('hire_date', $employee['hire_date'])) ?>" required>
+                            <input type="date" class="form-control bg-input border-color text-primary" id="hire_date" name="hire_date" value="<?= e(old('hire_date', $employee['hire_date'] ?? '')) ?>" required>
                             <?php if (isset($errors['hire_date'])): ?>
                                 <div class="text-danger fs-sm mt-1"><?= e($errors['hire_date']) ?></div>
                             <?php endif; ?>

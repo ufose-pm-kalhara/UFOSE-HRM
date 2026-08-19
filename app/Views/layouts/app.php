@@ -31,6 +31,10 @@
             <?php
             $availableRoles = userRoles();
             $currentActiveRole = activeRole();
+            
+            if (in_array('hr', $availableRoles, true) || in_array('accountant', $availableRoles, true)) {
+                $availableRoles = array_filter($availableRoles, fn($r) => $r !== 'employee');
+            }
             ?>
 
             <?php if (count($availableRoles) > 1): ?>
@@ -86,6 +90,12 @@
                 <?php
                 $role = $currentActiveRole;
                 $currentPage = $page ?? '';
+                
+                $isPM = false;
+                if (auth()) {
+                    $dbInst = \App\Core\Database::getInstance();
+                    $isPM = (int) $dbInst->fetchColumn("SELECT COUNT(*) FROM `groups` WHERE manager_id = ?", [auth()['id']]) > 0;
+                }
                 ?>
 
                 <?php if ($role === 'admin'): ?>
@@ -239,6 +249,75 @@
                         </a>
                     </div>
 
+                    <div class="nav-section-label">My Work</div>
+                    <div class="nav-item">
+                        <a href="<?= url('employee/shift') ?>"
+                            class="nav-link <?= $currentPage === 'shift' ? 'active' : '' ?>">
+                            <i class="bi bi-stopwatch-fill"></i>
+                            <span>Work Tracker</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="<?= url('employee/shift/history') ?>"
+                            class="nav-link <?= $currentPage === 'history' ? 'active' : '' ?>">
+                            <i class="bi bi-clock-history"></i>
+                            <span>Shift History</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="<?= url('employee/leave') ?>"
+                            class="nav-link <?= $currentPage === 'leave' ? 'active' : '' ?>">
+                            <i class="bi bi-calendar-x"></i>
+                            <span>Leave Requests</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="<?= url('employee/tasks') ?>"
+                            class="nav-link <?= $currentPage === 'tasks' ? 'active' : '' ?>">
+                            <i class="bi bi-check2-square"></i>
+                            <span>My Tasks</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="<?= url('employee/my-group') ?>"
+                            class="nav-link <?= $currentPage === 'mygroup' ? 'active' : '' ?>">
+                            <i class="bi bi-people"></i>
+                            <span>My Group</span>
+                        </a>
+                    </div>
+
+                    <?php if ($isPM): ?>
+                        <div class="nav-section-label text-success font-monospace">Project Manager Hub</div>
+                        <div class="nav-item">
+                            <a href="<?= url('project-manager') ?>"
+                                class="nav-link <?= $currentPage === 'pm_hub' ? 'active' : '' ?>">
+                                <i class="bi bi-briefcase-fill text-success"></i>
+                                <span>PM Overview</span>
+                            </a>
+                        </div>
+                        <div class="nav-item">
+                            <a href="<?= url('project-manager/members') ?>"
+                                class="nav-link <?= $currentPage === 'pm_members' ? 'active' : '' ?>">
+                                <i class="bi bi-person-workspace text-success"></i>
+                                <span>Group Members</span>
+                            </a>
+                        </div>
+                        <div class="nav-item">
+                            <a href="<?= url('project-manager/tasks') ?>"
+                                class="nav-link <?= $currentPage === 'pm_tasks' ? 'active' : '' ?>">
+                                <i class="bi bi-list-task text-success"></i>
+                                <span>Assign Tasks</span>
+                            </a>
+                        </div>
+                        <div class="nav-item">
+                            <a href="<?= url('project-manager/projects') ?>"
+                                class="nav-link <?= $currentPage === 'pm_projects' ? 'active' : '' ?>">
+                                <i class="bi bi-diagram-3-fill text-success"></i>
+                                <span>Development Phases</span>
+                            </a>
+                        </div>
+                    <?php endif; ?>
+
                     <div class="nav-section-label">Tools</div>
                     <div class="nav-item">
                         <a href="<?= url('shared/calendar') ?>"
@@ -308,6 +387,7 @@
                             <i class="bi bi-calendar-x-fill"></i>
                             <span>Leave Requests</span>
                         </a>
+                    </div>
                     <div class="nav-item">
                         <a href="<?= url('hr/reports') ?>"
                             class="nav-link <?= $currentPage === 'reports' ? 'active' : '' ?>">
@@ -315,6 +395,75 @@
                             <span>Reports & Analytics</span>
                         </a>
                     </div>
+
+                    <div class="nav-section-label">My Work</div>
+                    <div class="nav-item">
+                        <a href="<?= url('employee/shift') ?>"
+                            class="nav-link <?= $currentPage === 'shift' ? 'active' : '' ?>">
+                            <i class="bi bi-stopwatch-fill"></i>
+                            <span>Work Tracker</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="<?= url('employee/shift/history') ?>"
+                            class="nav-link <?= $currentPage === 'history' ? 'active' : '' ?>">
+                            <i class="bi bi-clock-history"></i>
+                            <span>Shift History</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="<?= url('employee/leave') ?>"
+                            class="nav-link <?= $currentPage === 'leave' ? 'active' : '' ?>">
+                            <i class="bi bi-calendar-x"></i>
+                            <span>Leave Requests</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="<?= url('employee/tasks') ?>"
+                            class="nav-link <?= $currentPage === 'tasks' ? 'active' : '' ?>">
+                            <i class="bi bi-check2-square"></i>
+                            <span>My Tasks</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="<?= url('employee/my-group') ?>"
+                            class="nav-link <?= $currentPage === 'mygroup' ? 'active' : '' ?>">
+                            <i class="bi bi-people"></i>
+                            <span>My Group</span>
+                        </a>
+                    </div>
+
+                    <?php if ($isPM): ?>
+                        <div class="nav-section-label text-success font-monospace">Project Manager Hub</div>
+                        <div class="nav-item">
+                            <a href="<?= url('project-manager') ?>"
+                                class="nav-link <?= $currentPage === 'pm_hub' ? 'active' : '' ?>">
+                                <i class="bi bi-briefcase-fill text-success"></i>
+                                <span>PM Overview</span>
+                            </a>
+                        </div>
+                        <div class="nav-item">
+                            <a href="<?= url('project-manager/members') ?>"
+                                class="nav-link <?= $currentPage === 'pm_members' ? 'active' : '' ?>">
+                                <i class="bi bi-person-workspace text-success"></i>
+                                <span>Group Members</span>
+                            </a>
+                        </div>
+                        <div class="nav-item">
+                            <a href="<?= url('project-manager/tasks') ?>"
+                                class="nav-link <?= $currentPage === 'pm_tasks' ? 'active' : '' ?>">
+                                <i class="bi bi-list-task text-success"></i>
+                                <span>Assign Tasks</span>
+                            </a>
+                        </div>
+                        <div class="nav-item">
+                            <a href="<?= url('project-manager/projects') ?>"
+                                class="nav-link <?= $currentPage === 'pm_projects' ? 'active' : '' ?>">
+                                <i class="bi bi-diagram-3-fill text-success"></i>
+                                <span>Development Phases</span>
+                            </a>
+                        </div>
+                    <?php endif; ?>
 
                     <div class="nav-section-label">Tools</div>
                     <div class="nav-item">
@@ -387,17 +536,6 @@
                         </a>
                     </div>
 
-                    <?php
-                    $isPM = false;
-                    if (auth()) {
-                        if (hasRole('admin') || hasRole('hr')) {
-                            $isPM = true;
-                        } else {
-                            $dbInst = \App\Core\Database::getInstance();
-                            $isPM = (int) $dbInst->fetchColumn("SELECT COUNT(*) FROM `groups` WHERE manager_id = ?", [auth()['id']]) > 0;
-                        }
-                    }
-                    ?>
                     <?php if ($isPM): ?>
                         <div class="nav-section-label text-success font-monospace">Project Manager Hub</div>
                         <div class="nav-item">

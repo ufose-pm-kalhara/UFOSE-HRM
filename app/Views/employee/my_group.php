@@ -19,7 +19,12 @@
                                 <h4 class="h5 mb-1 text-accent fw-bold"><?= e($group['name']) ?></h4>
                                 <p class="text-secondary fs-xs mb-0"><?= e($group['description'] ?: 'No description provided.') ?></p>
                             </div>
-                            <span class="badge bg-success"><?= count($groupMembers[$group['id']] ?? []) ?> Team Members</span>
+                            <div class="d-flex align-items-center gap-2">
+                                <a href="<?= url("groups/{$group['id']}/messages") ?>" class="btn btn-sm btn-outline-primary d-flex align-items-center gap-1">
+                                    <i class="bi bi-chat-left-dots-fill"></i> Discussions
+                                </a>
+                                <span class="badge bg-success"><?= count($groupMembers[$group['id']] ?? []) ?> Team Members</span>
+                            </div>
                         </div>
                     </div>
                     <div class="card-body p-0">

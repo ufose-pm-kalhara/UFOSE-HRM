@@ -3,10 +3,16 @@
         <h2 class="h4 mb-1 fw-bold text-dark-title">Group Members Management</h2>
         <p class="text-secondary mb-0 fs-sm">Manage members for your assigned group(s) as Project Manager</p>
     </div>
-    <button class="btn btn-success d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#addMemberModal">
-        <i class="bi bi-person-plus-fill"></i>
-        <span>Add Member to Group</span>
-    </button>
+    <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#messageTeamModal">
+            <i class="bi bi-chat-left-dots-fill"></i>
+            <span>Message Team</span>
+        </button>
+        <button class="btn btn-success d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#addMemberModal">
+            <i class="bi bi-person-plus-fill"></i>
+            <span>Add Member to Group</span>
+        </button>
+    </div>
 </div>
 
 <!-- Members Table Card -->
@@ -28,6 +34,7 @@
                         <th>MEMBER</th>
                         <th>POSITION</th>
                         <th>GROUP</th>
+                        <th>TASK PROGRESS</th>
                         <th>JOINED AT</th>
                         <th class="text-end">ACTIONS</th>
                     </tr>
@@ -56,12 +63,27 @@
                                     </button>
                                 </td>
                                 <td><span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1.5 rounded-pill fw-bold"><?= e($m['group_name']) ?></span></td>
+                                <td style="min-width: 150px;">
+                                    <?php 
+                                        $total = (int)$m['total_tasks'];
+                                        $done = (int)$m['completed_tasks'];
+                                        $pct = $total > 0 ? round(($done / $total) * 100) : 0;
+                                    ?>
+                                    <div class="d-flex justify-content-between align-items-center mb-1 fs-xs fw-bold">
+                                        <span class="text-secondary"><?= $done ?> / <?= $total ?> Tasks</span>
+                                        <span class="text-<?= $pct === 100 ? 'success' : 'accent' ?>"><?= $pct ?>%</span>
+                                    </div>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar bg-<?= $pct === 100 ? 'success' : 'accent' ?>" role="progressbar" style="width: <?= $pct ?>%;" aria-valuenow="<?= $pct ?>" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                </td>
                                 <td class="col-timestamp"><?= date('M d, Y', strtotime($m['joined_at'])) ?></td>
                                 <td class="text-end">
-                                    <button class="btn btn-sm btn-outline-success me-1" data-bs-toggle="modal" data-bs-target="#editPositionModal<?= $m['id'] ?>"><i class="bi bi-person-badge me-1"></i> Edit Position</button>
+                                    <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal" data-bs-target="#messageMemberModal<?= $m['id'] ?>" title="Send Message"><i class="bi bi-chat-left-dots"></i> Message</button>
+                                    <button class="btn btn-sm btn-outline-success me-1" data-bs-toggle="modal" data-bs-target="#editPositionModal<?= $m['id'] ?>" title="Edit Position"><i class="bi bi-person-badge"></i></button>
                                     <form action="<?= url("project-manager/members/{$m['id']}/remove/{$m['group_id']}") ?>" method="POST" class="d-inline" onsubmit="return confirm('Remove this employee from group?');">
                                         <?= csrf_field() ?>
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove from Group"><i class="bi bi-person-x me-1"></i> Remove</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove from Group"><i class="bi bi-person-x"></i></button>
                                     </form>
 
                                     <!-- Modal: Edit Position -->
@@ -88,6 +110,34 @@
                                                     <div class="modal-footer border-top border-light-subtle">
                                                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
                                                         <button type="submit" class="btn btn-success px-4"><i class="bi bi-check-circle me-1"></i> Save Position</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Modal: Message Member -->
+                                    <div class="modal fade text-start" id="messageMemberModal<?= $m['id'] ?>" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog modal-dialog-centered">
+                                            <div class="modal-content border-0 shadow">
+                                                <div class="modal-header border-bottom border-light-subtle">
+                                                    <h5 class="modal-title fw-bold text-dark-title"><i class="bi bi-chat-left-dots text-primary me-2"></i>Send Message to <?= e($m['name']) ?></h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                </div>
+                                                <form action="<?= url("groups/messages/send") ?>" method="POST">
+                                                    <div class="modal-body p-4">
+                                                        <?= csrf_field() ?>
+                                                        <input type="hidden" name="user_id" value="<?= $m['id'] ?>">
+                                                        <input type="hidden" name="group_id" value="<?= $m['group_id'] ?>">
+                                                        <div class="mb-3">
+                                                            <label for="msg_<?= $m['id'] ?>" class="form-label fs-xs fw-bold text-uppercase text-secondary">Message</label>
+                                                            <textarea class="form-control" id="msg_<?= $m['id'] ?>" name="message" rows="4" required placeholder="Type your message here..."></textarea>
+                                                            <div class="form-text fs-xs text-muted">This starts a direct conversation with the employee.</div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer border-top border-light-subtle">
+                                                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                                                        <button type="submit" class="btn btn-primary px-4"><i class="bi bi-send me-1"></i> Send Message</button>
                                                     </div>
                                                 </form>
                                             </div>
@@ -137,6 +187,44 @@
                 <div class="modal-footer border-top border-light-subtle">
                     <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-success px-4"><i class="bi bi-check-circle me-1"></i> Add Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Message Entire Team -->
+<div class="modal fade text-start" id="messageTeamModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-bottom border-light-subtle">
+                <h5 class="modal-title fw-bold text-dark-title"><i class="bi bi-chat-left-dots-fill text-primary me-2"></i>Message Entire Team</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="<?= url("groups/messages/send") ?>" method="POST">
+                <div class="modal-body p-4">
+                    <?= csrf_field() ?>
+                    <div class="mb-3">
+                        <label for="team_group_id" class="form-label fs-xs fw-bold text-uppercase text-secondary">Select Team/Group</label>
+                        <select name="group_id" id="team_group_id" class="form-select" required>
+                            <option value="">Choose a team to message</option>
+                            <?php foreach ($managedGroups as $g): ?>
+                                <option value="<?= $g['id'] ?>"><?= e($g['name']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="team_msg" class="form-label fs-xs fw-bold text-uppercase text-secondary">Message</label>
+                        <textarea class="form-control" id="team_msg" name="message" rows="4" required placeholder="Type your message/announcement here..."></textarea>
+                    </div>
+                    <div class="form-check form-switch mt-2">
+                        <input class="form-check-input" type="checkbox" id="is_public" name="is_public" value="1">
+                        <label class="form-check-label fs-sm text-secondary" for="is_public">Make this a <strong>Shared Chat Room</strong> (everyone can reply and see each other's messages). If unchecked, replies will only be visible to you privately.</label>
+                    </div>
+                </div>
+                <div class="modal-footer border-top border-light-subtle">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4"><i class="bi bi-send me-1"></i> Send Announcement</button>
                 </div>
             </form>
         </div>

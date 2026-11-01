@@ -7,6 +7,8 @@
         <i class="bi bi-plus-lg"></i>
         <span>Create Task</span>
     </a>
+</div>
+
 <!-- Status Count Cards -->
 <div class="row fade-in stagger-item mb-4">
     <div class="col-md-3 col-sm-6 mb-3">

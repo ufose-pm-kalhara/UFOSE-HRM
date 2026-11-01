@@ -234,6 +234,9 @@ class AdminController extends Controller
         if ($existing) {
             // Revoke role
             $db->delete('user_roles', ['user_id' => $id, 'role' => $roleToToggle]);
+            if ($user['role'] === $roleToToggle) {
+                $this->userModel->update($id, ['role' => 'employee']);
+            }
             $action = 'revoked_' . $roleToToggle;
             $msg = "Revoked {$roleToToggle} role from {$user['name']}.";
         } else {
@@ -274,6 +277,15 @@ class AdminController extends Controller
         $this->userModel->update($id, ['role' => 'hr']);
 
         $db = Database::getInstance();
+        $existing = $db->fetch("SELECT id FROM user_roles WHERE user_id = ? AND role = 'hr'", [$id]);
+        if (!$existing) {
+            $db->insert('user_roles', [
+                'user_id' => $id,
+                'role' => 'hr',
+                'assigned_by' => auth()['id'],
+            ]);
+        }
+
         $db->insert('roles_assignment_log', [
             'target_user_id' => $id,
             'assigned_by_admin_id' => auth()['id'],
@@ -301,6 +313,8 @@ class AdminController extends Controller
         $this->userModel->update($id, ['role' => 'employee']);
 
         $db = Database::getInstance();
+        $db->delete('user_roles', ['user_id' => $id, 'role' => 'hr']);
+
         $db->insert('roles_assignment_log', [
             'target_user_id' => $id,
             'assigned_by_admin_id' => auth()['id'],
@@ -328,6 +342,15 @@ class AdminController extends Controller
         $this->userModel->update($id, ['role' => 'accountant']);
 
         $db = Database::getInstance();
+        $existing = $db->fetch("SELECT id FROM user_roles WHERE user_id = ? AND role = 'accountant'", [$id]);
+        if (!$existing) {
+            $db->insert('user_roles', [
+                'user_id' => $id,
+                'role' => 'accountant',
+                'assigned_by' => auth()['id'],
+            ]);
+        }
+
         $db->insert('roles_assignment_log', [
             'target_user_id' => $id,
             'assigned_by_admin_id' => auth()['id'],
@@ -355,6 +378,8 @@ class AdminController extends Controller
         $this->userModel->update($id, ['role' => 'employee']);
 
         $db = Database::getInstance();
+        $db->delete('user_roles', ['user_id' => $id, 'role' => 'accountant']);
+
         $db->insert('roles_assignment_log', [
             'target_user_id' => $id,
             'assigned_by_admin_id' => auth()['id'],

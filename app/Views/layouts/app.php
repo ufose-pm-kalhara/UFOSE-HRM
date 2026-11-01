@@ -17,6 +17,7 @@
 </head>
 
 <body>
+    <?php include dirname(__DIR__) . '/partials/splash_intro.php'; ?>
     <div class="app-wrapper">
 
         <!-- Sidebar Overlay (mobile) -->
@@ -33,7 +34,7 @@
             $currentActiveRole = activeRole();
             
             if (in_array('hr', $availableRoles, true) || in_array('accountant', $availableRoles, true)) {
-                $availableRoles = array_filter($availableRoles, fn($r) => $r !== 'employee');
+                $availableRoles = array_values(array_filter($availableRoles, fn($r) => $r !== 'employee'));
             }
             ?>
 

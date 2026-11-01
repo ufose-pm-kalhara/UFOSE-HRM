@@ -69,9 +69,56 @@ function auth(): ?array
 /**
  * Get all assigned roles for the current user
  */
-function userRoles(): array
+function userRoles(bool $refresh = false): array
 {
-    return Session::get('user')['roles'] ?? [Session::get('user')['role'] ?? 'employee'];
+    static $cachedRoles = null;
+    if ($cachedRoles !== null && !$refresh) {
+        return $cachedRoles;
+    }
+
+    $userId = Session::get('user_id') ?? Session::get('user')['id'] ?? null;
+    if (!$userId) {
+        $cachedRoles = ['employee'];
+        return $cachedRoles;
+    }
+
+    try {
+        $db = \App\Core\Database::getInstance();
+        $baseRole = $db->fetchColumn("SELECT role FROM users WHERE id = ?", [$userId]);
+
+        if ($baseRole === 'admin') {
+            $rolesList = ['admin'];
+        } else {
+            $assignedRoles = $db->fetchAll("SELECT role FROM user_roles WHERE user_id = ?", [$userId]);
+            $rolesList = array_map(fn($r) => $r['role'], $assignedRoles);
+
+            if ($baseRole && $baseRole !== 'employee' && !in_array($baseRole, $rolesList, true)) {
+                $rolesList[] = $baseRole;
+            }
+            if (!in_array('employee', $rolesList, true)) {
+                $rolesList[] = 'employee';
+            }
+        }
+        $rolesList = array_values(array_unique($rolesList));
+
+        // Sync session data only when actually changed to prevent redundant disk I/O
+        if (Session::has('user')) {
+            $sessionUser = Session::get('user');
+            if (($sessionUser['roles'] ?? []) !== $rolesList || ($sessionUser['role'] ?? null) !== $baseRole) {
+                $sessionUser['roles'] = $rolesList;
+                if ($baseRole) {
+                    $sessionUser['role'] = $baseRole;
+                }
+                Session::set('user', $sessionUser);
+            }
+        }
+
+        $cachedRoles = $rolesList;
+        return $cachedRoles;
+    } catch (\Throwable $e) {
+        $cachedRoles = Session::get('user')['roles'] ?? [Session::get('user')['role'] ?? 'employee'];
+        return $cachedRoles;
+    }
 }
 
 /**
@@ -79,7 +126,43 @@ function userRoles(): array
  */
 function activeRole(): string
 {
-    return Session::get('active_role') ?? Session::get('user')['role'] ?? 'employee';
+    $roles = userRoles();
+
+    if (in_array('admin', $roles, true)) {
+        return 'admin';
+    }
+
+    // Privileged roles (hr, accountant) take precedence over common employee role
+    $privilegedRoles = array_values(array_filter($roles, fn($r) => $r !== 'employee'));
+
+    if (!empty($privilegedRoles)) {
+        $uri = $_SERVER['REQUEST_URI'] ?? '';
+
+        // If user is currently browsing an HR route and has HR role
+        if (strpos($uri, '/hr') !== false && in_array('hr', $privilegedRoles, true)) {
+            Session::set('active_role', 'hr');
+            return 'hr';
+        }
+
+        // If user is currently browsing an Accountant route and has Accountant role
+        if (strpos($uri, '/accountant') !== false && in_array('accountant', $privilegedRoles, true)) {
+            Session::set('active_role', 'accountant');
+            return 'accountant';
+        }
+
+        $sessionActive = Session::get('active_role');
+        if ($sessionActive && in_array($sessionActive, $privilegedRoles, true)) {
+            return $sessionActive;
+        }
+
+        // Default to the first privileged role (e.g. 'hr' or 'accountant')
+        $defaultRole = $privilegedRoles[0];
+        Session::set('active_role', $defaultRole);
+        return $defaultRole;
+    }
+
+    Session::set('active_role', 'employee');
+    return 'employee';
 }
 
 /**

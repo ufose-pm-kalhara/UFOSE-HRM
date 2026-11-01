@@ -12,7 +12,7 @@ class RoleMiddleware
 {
     public function handle(array $params = []): void
     {
-        $userRoles = Session::get('user')['roles'] ?? [Session::get('user')['role'] ?? 'employee'];
+        $userRoles = userRoles();
 
         // $params contains allowed roles, e.g. ['admin', 'hr']
         if (empty($params) || empty(array_intersect($userRoles, $params))) {

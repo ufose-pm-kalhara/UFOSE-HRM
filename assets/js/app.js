@@ -53,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Notifications
 let notifPollInterval = null;
+let lastUnreadCount = -1;
 
 function startNotificationPolling() {
     fetchUnreadNotifications();
@@ -75,10 +76,12 @@ function fetchUnreadNotifications() {
                     badge.style.display = 'none';
                 }
             }
+            if (lastUnreadCount !== data.count) {
+                lastUnreadCount = data.count;
+                fetchRecentNotifications();
+            }
         })
         .catch(() => {});
-
-    fetchRecentNotifications();
 }
 
 function fetchRecentNotifications() {

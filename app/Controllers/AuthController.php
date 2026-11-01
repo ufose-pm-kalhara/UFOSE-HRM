@@ -169,7 +169,16 @@ class AuthController extends Controller
                 $rolesList[] = $user['role'];
             }
         }
-        $rolesList = array_unique($rolesList);
+        $rolesList = array_values(array_unique($rolesList));
+
+        // Determine primary active role
+        $initialActiveRole = $user['role'];
+        if ($user['role'] !== 'admin') {
+            $privileged = array_values(array_filter($rolesList, fn($r) => $r !== 'employee'));
+            if (!empty($privileged)) {
+                $initialActiveRole = $privileged[0];
+            }
+        }
 
         // Login successful — regenerate session and store user data
         Session::regenerate();
@@ -179,11 +188,11 @@ class AuthController extends Controller
             'name' => $user['name'],
             'email' => $user['email'],
             'role' => $user['role'],
-            'roles' => array_values($rolesList),
+            'roles' => $rolesList,
             'status' => $user['status'],
             'avatar_path' => $user['avatar_path'],
         ]);
-        Session::set('active_role', $user['role']);
+        Session::set('active_role', $initialActiveRole);
 
         // Update last login
         $this->userModel->updateLastLogin($user['id']);

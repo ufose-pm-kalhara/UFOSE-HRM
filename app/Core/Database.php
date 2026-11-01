@@ -46,6 +46,11 @@ class Database
      */
     private function checkMigrations(): void
     {
+        $lockFile = dirname(__DIR__, 2) . '/storage/migrations.lock';
+        if (file_exists($lockFile)) {
+            return;
+        }
+
         try {
             $colsGroup = $this->pdo->query("SHOW COLUMNS FROM `groups` LIKE 'manager_id'")->fetchAll();
             if (empty($colsGroup)) {
@@ -70,6 +75,8 @@ class Database
                 `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                 INDEX `idx_pp_project` (`project_id`)
             ) ENGINE=InnoDB");
+
+            @touch($lockFile);
         } catch (\Throwable $e) {
             // Ignore if columns/tables exist
         }

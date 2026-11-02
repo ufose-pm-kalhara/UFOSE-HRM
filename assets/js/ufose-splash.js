@@ -49,13 +49,17 @@ function lerp(a,b,t){return a+(b-a)*t}
 
 (function(){
   try {
-    if (sessionStorage.getItem('ufose_intro_shown') || document.cookie.indexOf('ufose_intro_shown=1') !== -1) {
+    // Clear legacy 1-year cookie if present
+    if (document.cookie.indexOf('ufose_intro_shown=') !== -1) {
+      document.cookie = "ufose_intro_shown=; path=/; max-age=0; SameSite=Lax";
+    }
+
+    if (sessionStorage.getItem('ufose_session_seen')) {
       var s = document.getElementById('ufose-splash-screen');
       if (s && s.parentNode) s.parentNode.removeChild(s);
       return;
     }
-    sessionStorage.setItem('ufose_intro_shown', '1');
-    document.cookie = "ufose_intro_shown=1; path=/; max-age=31536000; SameSite=Lax";
+    sessionStorage.setItem('ufose_session_seen', '1');
   } catch(e) {}
 
   var NS = 'http://www.w3.org/2000/svg';
@@ -170,5 +174,6 @@ function lerp(a,b,t){return a+(b-a)*t}
     dismiss();
   } else {
     play();
+    setTimeout(dismiss, 5200);
   }
 })();

@@ -1,22 +1,18 @@
 <?php
 /**
  * UFOSE First-Visit Splash / Loading Animation Partial
- * Displays vector motion reveal on initial visit only, smoothly transitions into the page.
+ * Displays vector motion reveal on initial session start, smoothly transitions into the page.
  */
-use App\Core\Session;
-
-// If already shown in this browser session or cookie, completely suppress HTML/CSS/JS output
-if (!empty($_COOKIE['ufose_intro_shown']) || Session::get('ufose_intro_shown')) {
-    return;
-}
-
-// Mark session as shown so subsequent requests in this session never render this partial
-Session::set('ufose_intro_shown', true);
 ?>
 <script>
 (function() {
     try {
-        if (sessionStorage.getItem('ufose_intro_shown') || document.cookie.indexOf('ufose_intro_shown=1') !== -1) {
+        // Clear any old 1-year cookie from previous version
+        if (document.cookie.indexOf('ufose_intro_shown=') !== -1) {
+            document.cookie = "ufose_intro_shown=; path=/; max-age=0; SameSite=Lax";
+        }
+        // If this tab session already saw the animation, immediately hide splash before first paint
+        if (sessionStorage.getItem('ufose_session_seen')) {
             document.documentElement.classList.add('ufose-intro-seen');
             var s = document.getElementById('ufose-splash-screen');
             if (s && s.parentNode) s.parentNode.removeChild(s);
@@ -87,7 +83,7 @@ html.ufose-intro-seen #ufose-splash-screen {
 <script>
 (function() {
     try {
-        if (!sessionStorage.getItem('ufose_intro_shown') && document.cookie.indexOf('ufose_intro_shown=1') === -1) {
+        if (!sessionStorage.getItem('ufose_session_seen')) {
             var s = document.createElement('script');
             s.src = "<?= asset('js/ufose-splash.js') ?>";
             s.defer = true;

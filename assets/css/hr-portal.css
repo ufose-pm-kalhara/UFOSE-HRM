@@ -5,95 +5,167 @@
    ========================================================================== */
 
 body.hr-portal-ui {
-    --hr-bg-base: linear-gradient(135deg, #e5f6ec 0%, #f4fbf7 48%, #daf3e5 100%);
-    --hr-glass-bg: rgba(255, 255, 255, 0.80);
-    --hr-glass-bg-strong: rgba(255, 255, 255, 0.90);
-    --hr-glass-border: rgba(255, 255, 255, 0.92);
+    --hr-glass-bg: rgba(255, 255, 255, 0.72);
+    --hr-glass-bg-strong: rgba(255, 255, 255, 0.86);
+    --hr-glass-border: rgba(255, 255, 255, 0.88);
     --hr-text-dark: #0f172a;
     --hr-text-muted: #52637a;
     --hr-emerald: #16b84b;
-    --hr-emerald-bright: #28e878;
+    --hr-emerald-bright: #2ee87a;
     --hr-emerald-dark: #062b17;
 
     /* Override global theme tokens for HR portal subpages */
-    --bg-primary: #eef9f2;
+    --bg-primary: #dcf5e6;
     --bg-secondary: rgba(255, 255, 255, 0.85);
-    --bg-card: rgba(255, 255, 255, 0.84);
-    --bg-input: rgba(255, 255, 255, 0.92);
+    --bg-card: rgba(255, 255, 255, 0.80);
+    --bg-input: rgba(255, 255, 255, 0.90);
     --text-primary: #0f172a;
     --text-secondary: #475569;
     --text-muted: #64748b;
     --border-color: rgba(15, 70, 40, 0.10);
 
-    background: var(--hr-bg-base) !important;
-    background-attachment: fixed !important;
+    background: #dcf5e6 url('../img/newbg.png') center center / cover no-repeat fixed !important;
     color: var(--hr-text-dark) !important;
+    height: auto !important;
+    min-height: 100vh;
 }
 
-/* Soft ambient mint glows (can be replaced by user custom background later) */
-body.hr-portal-ui::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    background:
-        radial-gradient(circle at 18% 12%, rgba(40, 232, 120, 0.20) 0%, transparent 40%),
-        radial-gradient(circle at 86% 22%, rgba(22, 184, 75, 0.16) 0%, transparent 42%),
-        radial-gradient(circle at 70% 88%, rgba(16, 185, 129, 0.14) 0%, transparent 45%);
+/* Remove dark/default overlay layers from app.css so newbg.png renders cleanly edge-to-edge */
+body.hr-portal-ui::before,
+body.hr-portal-ui .main-content::before,
+body.hr-portal-ui .main-content::after,
+[data-theme="light"] body.hr-portal-ui .main-content::after,
+[data-theme="dark"] body.hr-portal-ui .main-content::after {
+    content: none !important;
+    display: none !important;
+    background: none !important;
+}
+
+body.hr-portal-ui .main-content,
+[data-theme="light"] body.hr-portal-ui .main-content,
+[data-theme="dark"] body.hr-portal-ui .main-content,
+body.hr-portal-ui .content-area {
+    background: transparent !important;
+    background-color: transparent !important;
 }
 
 body.hr-portal-ui .app-wrapper {
     position: relative;
     z-index: 1;
+    height: auto !important;
+    min-height: 100vh;
 }
 
 /* ---------- Floating Dark-Emerald Glass Sidebar ---------- */
 body.hr-portal-ui .sidebar {
     position: fixed;
-    top: 16px;
-    left: 16px;
-    bottom: 16px;
-    height: calc(100vh - 32px) !important;
-    width: 245px;
+    top: 14px;
+    left: 14px;
+    bottom: 14px;
+    height: calc(100vh - 28px) !important;
+    width: 236px;
     border-radius: 24px !important;
-    background: linear-gradient(175deg, #062b17 0%, #0a4224 46%, #042112 100%) !important;
-    border: 1px solid rgba(56, 242, 120, 0.18) !important;
+    background:
+        radial-gradient(ellipse 110% 42% at 30% 94%, rgba(39, 232, 120, 0.28) 0%, rgba(16, 145, 72, 0.14) 55%, transparent 75%),
+        radial-gradient(ellipse 90% 35% at 85% 84%, rgba(56, 242, 120, 0.18) 0%, transparent 70%),
+        linear-gradient(175deg, #062b17 0%, #093b20 52%, #042112 100%) !important;
+    border: 1px solid rgba(56, 242, 120, 0.20) !important;
     box-shadow: 0 22px 48px rgba(4, 34, 18, 0.24) !important;
     overflow: hidden;
     backdrop-filter: blur(18px);
 }
 
+/* Subtle swirling bottom wave sheen on sidebar */
+body.hr-portal-ui .sidebar::after {
+    content: "";
+    position: absolute;
+    left: -30%;
+    right: -25%;
+    bottom: -42px;
+    height: 170px;
+    border-radius: 52% 48% 0 0 / 70% 60% 0 0;
+    background: radial-gradient(circle at 42% 38%, rgba(46, 232, 122, 0.30) 0%, rgba(12, 92, 47, 0.08) 65%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+body.hr-portal-ui .sidebar > * {
+    position: relative;
+    z-index: 1;
+}
+
 body.hr-portal-ui .sidebar-brand {
-    padding: 20px 20px 14px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 18px 18px 14px;
+    min-height: auto;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.hr-sidebar-brand-lockup {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.hr-brand-u {
+    flex-shrink: 0;
+    filter: drop-shadow(0 3px 8px rgba(46, 232, 122, 0.32));
+}
+
+.hr-brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.05;
+}
+
+.hr-brand-main {
+    font-size: 17px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+}
+
+.hr-brand-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.86);
+    letter-spacing: 0.01em;
 }
 
 body.hr-portal-ui .sidebar-nav {
-    padding: 10px 12px;
+    padding: 8px 11px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+body.hr-portal-ui .sidebar-nav::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
 }
 
 body.hr-portal-ui .nav-section-label {
     color: rgba(255, 255, 255, 0.45) !important;
-    font-size: 10.5px;
+    font-size: 9.5px;
     font-weight: 700;
     letter-spacing: 0.9px;
-    padding: 12px 12px 6px;
+    padding: 10px 12px 4px;
 }
 
 body.hr-portal-ui .sidebar-nav .nav-link {
     color: rgba(255, 255, 255, 0.84) !important;
-    border-radius: 13px !important;
-    padding: 10px 14px;
-    margin-bottom: 3px;
+    border-radius: 12px !important;
+    padding: 7.5px 12px;
+    margin-bottom: 2px;
     font-weight: 500;
-    font-size: 13.5px;
+    font-size: 12.8px;
+    gap: 10px;
     transition: all 0.2s ease;
 }
 
 body.hr-portal-ui .sidebar-nav .nav-link i {
     color: rgba(255, 255, 255, 0.78);
-    font-size: 15px;
+    font-size: 14px;
+    width: 18px;
 }
 
 body.hr-portal-ui .sidebar-nav .nav-link:hover {
@@ -102,10 +174,14 @@ body.hr-portal-ui .sidebar-nav .nav-link:hover {
 }
 
 body.hr-portal-ui .sidebar-nav .nav-link.active {
-    background: linear-gradient(90deg, #16b84b 0%, #27e878 100%) !important;
+    background: linear-gradient(90deg, #13b84a 0%, #30eb7a 100%) !important;
     color: #ffffff !important;
     font-weight: 700 !important;
-    box-shadow: 0 8px 20px rgba(22, 184, 75, 0.38) !important;
+    box-shadow: 0 8px 18px rgba(22, 184, 75, 0.36) !important;
+}
+
+body.hr-portal-ui .sidebar-nav .nav-link.active::before {
+    display: none !important;
 }
 
 body.hr-portal-ui .sidebar-nav .nav-link.active i {
@@ -113,17 +189,43 @@ body.hr-portal-ui .sidebar-nav .nav-link.active i {
 }
 
 body.hr-portal-ui .sidebar-user {
-    background: rgba(0, 0, 0, 0.24) !important;
+    background: linear-gradient(180deg, rgba(4, 33, 18, 0.10) 0%, rgba(3, 24, 13, 0.48) 100%) !important;
+    backdrop-filter: blur(8px);
     border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
-    padding: 14px 16px;
+    padding: 12px 14px;
+}
+
+body.hr-portal-ui .sidebar-user-avatar {
+    width: 36px;
+    height: 36px;
+    border: 2px solid rgba(255, 255, 255, 0.65) !important;
 }
 
 body.hr-portal-ui .sidebar-user-name {
     color: #ffffff !important;
+    font-size: 12.8px;
+}
+
+body.hr-portal-ui .sidebar-user-role .badge {
+    font-size: 9px !important;
+    padding: 2px 7px !important;
+    border-radius: 999px !important;
+    letter-spacing: 0.4px;
+}
+
+body.hr-portal-ui .sidebar-user-role .badge.bg-success {
+    background: #16b84b !important;
+    color: #ffffff !important;
+}
+
+body.hr-portal-ui .sidebar-user-role .badge.bg-secondary {
+    background: rgba(255, 255, 255, 0.14) !important;
+    color: rgba(255, 255, 255, 0.85) !important;
 }
 
 body.hr-portal-ui .sidebar-logout-btn {
-    color: rgba(255, 255, 255, 0.72) !important;
+    color: rgba(255, 255, 255, 0.78) !important;
+    font-size: 16px;
 }
 
 body.hr-portal-ui .sidebar-logout-btn:hover {
@@ -133,18 +235,22 @@ body.hr-portal-ui .sidebar-logout-btn:hover {
 /* ---------- Main Content Offset for Floating Sidebar ---------- */
 @media (min-width: 992px) {
     body.hr-portal-ui .main-content {
-        margin-left: 274px !important;
-        width: calc(100% - 274px) !important;
+        margin-left: 262px !important;
+        width: calc(100% - 262px) !important;
     }
 }
 
 /* ---------- Top Navbar ---------- */
 body.hr-portal-ui .top-navbar {
     background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
     border-bottom: none !important;
     box-shadow: none !important;
-    padding: 18px 24px 10px !important;
+    padding: 16px 26px 8px !important;
     height: auto !important;
+    position: relative !important;
+    z-index: 20;
 }
 
 body.hr-portal-ui .top-navbar .page-title {
@@ -158,27 +264,29 @@ body.hr-portal-ui .sidebar-toggle {
     border: 1px solid var(--hr-glass-border) !important;
     color: #0f172a !important;
     border-radius: 12px;
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
 }
 
 .hr-topbar-search {
     display: flex;
     align-items: center;
     gap: 10px;
-    background: rgba(255, 255, 255, 0.78);
-    backdrop-filter: blur(14px);
-    border: 1px solid rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.68);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.88);
     border-radius: 999px;
     padding: 0 18px;
-    height: 42px;
-    width: 390px;
+    height: 40px;
+    width: 380px;
     max-width: 100%;
-    box-shadow: 0 4px 18px rgba(15, 60, 35, 0.06);
-    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    box-shadow: 0 4px 18px rgba(15, 60, 35, 0.05);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
 .hr-topbar-search:focus-within {
+    background: rgba(255, 255, 255, 0.88);
     border-color: rgba(22, 184, 75, 0.45);
     box-shadow: 0 6px 22px rgba(22, 184, 75, 0.14);
 }
@@ -193,7 +301,7 @@ body.hr-portal-ui .sidebar-toggle {
     outline: none;
     background: transparent;
     width: 100%;
-    font-size: 13.5px;
+    font-size: 13px;
     color: #0f172a;
 }
 
@@ -203,104 +311,163 @@ body.hr-portal-ui .sidebar-toggle {
 
 body.hr-portal-ui .theme-toggle,
 body.hr-portal-ui .notification-bell {
-    background: rgba(255, 255, 255, 0.80) !important;
-    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    background: rgba(255, 255, 255, 0.72) !important;
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.88) !important;
     color: #334155 !important;
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     border-radius: 50% !important;
-    box-shadow: 0 4px 14px rgba(15, 60, 35, 0.06);
+    box-shadow: 0 4px 14px rgba(15, 60, 35, 0.05);
+}
+
+body.hr-portal-ui .notification-count {
+    top: 2px;
+    right: 2px;
+    background: #ef4444 !important;
+    color: #ffffff !important;
+    font-size: 9px;
+    font-weight: 800;
+    min-width: 15px;
+    height: 15px;
+    border: 2px solid #ffffff !important;
 }
 
 body.hr-portal-ui .user-dropdown-toggle {
-    background: rgba(255, 255, 255, 0.82) !important;
-    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    background: rgba(255, 255, 255, 0.74) !important;
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.88) !important;
     color: #0f172a !important;
     border-radius: 999px !important;
-    padding: 4px 12px 4px 5px !important;
-    box-shadow: 0 4px 14px rgba(15, 60, 35, 0.06);
+    padding: 3px 12px 3px 4px !important;
+    box-shadow: 0 4px 14px rgba(15, 60, 35, 0.05);
+}
+
+body.hr-portal-ui .user-dropdown-toggle img {
+    width: 30px;
+    height: 30px;
+    border: none !important;
 }
 
 body.hr-portal-ui .content-area {
-    padding: 8px 24px 28px !important;
+    padding: 18px 26px 26px !important;
+    overflow: visible !important;
 }
 
-/* ---------- Hero Banner with Robot Mascot ---------- */
+/* ---------- Exact 2-Column Asymmetric Dashboard Layout ---------- */
+.hr-dash-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 295px;
+    gap: 18px;
+    align-items: stretch;
+}
+
+.hr-dash-main {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.hr-dash-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding-top: 138px;
+    min-width: 0;
+    position: relative;
+    z-index: 2;
+}
+
+/* ---------- Hero Banner with Animated Robot Mascot ---------- */
 .hr-hero-banner {
     position: relative;
     border-radius: 22px;
-    background: linear-gradient(120deg, #062a16 0%, #0d4b29 52%, #197442 100%);
-    padding: 28px 32px;
+    background: transparent;
+    padding: 24px 28px;
     color: #ffffff;
-    box-shadow: 0 18px 40px rgba(6, 42, 22, 0.18);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: none;
+    border: none;
     overflow: visible;
-    min-height: 228px;
+    min-height: 214px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
 }
 
 .hr-hero-bg-wrap {
     position: absolute;
-    inset: 0;
-    border-radius: 22px;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: -240px;
+    border-radius: 22px 0 0 22px;
+    background: transparent;
     overflow: hidden;
     pointer-events: none;
     z-index: 0;
-}
-
-.hr-hero-bg-wrap::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-        radial-gradient(circle at 75% 40%, rgba(56, 242, 120, 0.24) 0%, transparent 52%),
-        radial-gradient(circle at 12% 85%, rgba(16, 185, 129, 0.22) 0%, transparent 45%);
-    pointer-events: none;
+    -webkit-mask-image: linear-gradient(90deg, #000000 0%, #000000 58%, rgba(0, 0, 0, 0.72) 76%, rgba(0, 0, 0, 0.22) 90%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000000 0%, #000000 58%, rgba(0, 0, 0, 0.72) 76%, rgba(0, 0, 0, 0.22) 90%, transparent 100%);
 }
 
 .hr-hero-bg-photo {
     position: absolute;
-    right: 18%;
-    top: 0;
+    inset: 0;
+    width: 100%;
     height: 100%;
-    width: 55%;
     object-fit: cover;
-    opacity: 0.14;
-    mix-blend-mode: luminosity;
+    object-position: center center;
+    opacity: 1;
     pointer-events: none;
-    mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.9) 45%, transparent 100%);
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.9) 45%, transparent 100%);
+}
+
+.hr-hero-bg-wrap::before {
+    content: none;
+    display: none;
+}
+
+/* Soft green rim shimmer beneath the robot along bottom-right edge */
+.hr-hero-bg-wrap::after {
+    content: "";
+    position: absolute;
+    right: 6%;
+    bottom: 0;
+    width: 44%;
+    height: 14px;
+    border-radius: 999px 999px 0 0;
+    background: linear-gradient(90deg, transparent 0%, rgba(56, 242, 120, 0.42) 45%, rgba(167, 243, 208, 0.55) 75%, transparent 100%);
+    filter: blur(2px);
+    z-index: 2;
+    pointer-events: none;
 }
 
 .hr-hero-left {
     position: relative;
     z-index: 2;
-    max-width: 480px;
+    max-width: calc(100% - 210px);
 }
 
 .hr-greeting-pill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    background: rgba(255, 255, 255, 0.14);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    padding: 6px 14px;
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(22, 184, 75, 0.26);
+    padding: 5px 13px;
     border-radius: 999px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: #f0fdf4;
-    margin-bottom: 14px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #06381c;
+    box-shadow: 0 4px 14px rgba(6, 56, 28, 0.08);
+    margin-bottom: 12px;
 }
 
 .hr-greeting-pill .hr-pill-icon {
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: rgba(39, 232, 120, 0.25);
+    background: rgba(22, 184, 75, 0.16);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -308,117 +475,167 @@ body.hr-portal-ui .content-area {
 }
 
 .hr-hero-title {
-    font-size: 2.05rem;
+    font-size: 1.9rem;
     font-weight: 800;
-    line-height: 1.12;
-    letter-spacing: -0.02em;
-    margin-bottom: 10px;
-    color: #ffffff;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    margin-bottom: 8px;
+    color: #062b17;
+    text-shadow: 0 2px 14px rgba(255, 255, 255, 0.78);
 }
 
 .hr-hero-title .hr-brand-accent {
     display: block;
-    color: #38f278;
-    font-size: 2.3rem;
+    font-size: 2.2rem;
+    background: linear-gradient(90deg, #0b7d34 0%, #15b249 60%, #0f964e 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.75));
 }
 
 .hr-hero-subtitle {
-    font-size: 13.5px;
-    color: rgba(255, 255, 255, 0.84);
-    margin-bottom: 18px;
-    line-height: 1.5;
+    font-size: 13px;
+    font-weight: 500;
+    color: #1e3a2a;
+    margin-bottom: 16px;
+    line-height: 1.48;
+    max-width: 315px;
+    text-shadow: 0 1px 10px rgba(255, 255, 255, 0.82);
 }
 
 .hr-explore-btn {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    background: linear-gradient(90deg, #15b84b 0%, #27e576 100%);
+    background: linear-gradient(90deg, #0f9d42 0%, #1ed765 100%);
     color: #ffffff !important;
     font-weight: 700;
-    font-size: 13px;
-    padding: 8px 10px 8px 18px;
+    font-size: 12.5px;
+    padding: 7px 8px 7px 16px;
     border-radius: 999px;
     text-decoration: none;
-    box-shadow: 0 8px 22px rgba(22, 184, 75, 0.40);
+    box-shadow: 0 8px 22px rgba(15, 157, 66, 0.34);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .hr-explore-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 12px 28px rgba(39, 229, 118, 0.48);
+    box-shadow: 0 12px 28px rgba(43, 232, 118, 0.50);
 }
 
 .hr-explore-btn .hr-btn-arrow {
-    width: 26px;
-    height: 26px;
+    width: 24px;
+    height: 24px;
     border-radius: 50%;
     background: #ffffff;
     color: #0e7c36;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
+    font-size: 13px;
 }
 
+/* Robot sits higher with its bottom aligned to the welcome card bottom line */
 .hr-hero-robot-area {
-    position: relative;
-    z-index: 3;
+    position: absolute;
+    right: -24px;
+    bottom: -5px;
+    z-index: 4;
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: flex-end;
-    flex-shrink: 0;
-    padding-right: 16px;
+    pointer-events: none;
 }
 
 .hr-robot-box {
-    width: 260px;
-    padding-right: 45px; /* Leave ~40px free space on right for waving hand/arcs */
+    width: 270px;
+    padding-right: 40px;
     cursor: pointer;
-    margin-top: -14px;
-    margin-bottom: -24px;
-}
-
-.hr-robot-speech-bubble {
-    background: rgba(255, 255, 255, 0.94);
-    color: #0f172a;
-    padding: 12px 16px;
-    border-radius: 18px 18px 18px 4px;
-    box-shadow: 0 12px 28px rgba(4, 30, 16, 0.22);
-    font-size: 12.5px;
-    line-height: 1.4;
-    max-width: 175px;
-    position: relative;
-    margin-left: -14px;
-    margin-top: -54px;
-    border: 1px solid rgba(255, 255, 255, 0.95);
-}
-
-.hr-robot-speech-bubble strong {
-    display: block;
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #062b17;
-    margin-bottom: 2px;
+    pointer-events: auto;
+    filter: drop-shadow(0 12px 22px rgba(3, 24, 12, 0.34));
 }
 
 /* ---------- 4 Frosted Stat Cards ---------- */
+.hr-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
 .hr-stat-card {
+    --card-accent: #10b981;
+    --card-tint: rgba(16, 185, 129, 0.15);
+    --card-border-tint: rgba(16, 185, 129, 0.34);
+    --card-glow: rgba(16, 185, 129, 0.22);
+    --card-pill-text: #047857;
     position: relative;
-    background: var(--hr-glass-bg);
-    backdrop-filter: blur(14px);
-    border: 1px solid var(--hr-glass-border);
-    border-radius: 18px;
-    padding: 18px 18px 22px;
-    box-shadow: 0 10px 26px rgba(15, 60, 35, 0.06);
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 252, 255, 0.82) 100%);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--card-border-tint);
+    border-radius: 20px;
+    padding: 16px 16px 20px;
+    box-shadow:
+        0 18px 34px -10px rgba(6, 42, 22, 0.20),
+        0 8px 18px -6px var(--card-glow),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
     overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
     height: 100%;
 }
 
+.hr-stat-card::before {
+    content: "";
+    position: absolute;
+    top: -32px;
+    left: -26px;
+    width: 130px;
+    height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--card-tint) 0%, transparent 72%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hr-stat-card.theme-emerald {
+    --card-accent: #059669;
+    --card-tint: rgba(16, 185, 129, 0.18);
+    --card-border-tint: rgba(16, 185, 129, 0.38);
+    --card-glow: rgba(16, 185, 129, 0.24);
+    --card-pill-text: #047857;
+}
+
+.hr-stat-card.theme-cyan {
+    --card-accent: #0284c7;
+    --card-tint: rgba(6, 182, 212, 0.18);
+    --card-border-tint: rgba(14, 165, 233, 0.36);
+    --card-glow: rgba(14, 165, 233, 0.22);
+    --card-pill-text: #0369a1;
+}
+
+.hr-stat-card.theme-amber {
+    --card-accent: #ea580c;
+    --card-tint: rgba(245, 158, 11, 0.19);
+    --card-border-tint: rgba(245, 158, 11, 0.38);
+    --card-glow: rgba(245, 158, 11, 0.22);
+    --card-pill-text: #c2410c;
+}
+
+.hr-stat-card.theme-violet {
+    --card-accent: #7c3aed;
+    --card-tint: rgba(139, 92, 246, 0.18);
+    --card-border-tint: rgba(139, 92, 246, 0.36);
+    --card-glow: rgba(139, 92, 246, 0.22);
+    --card-pill-text: #6d28d9;
+}
+
 .hr-stat-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 32px rgba(15, 60, 35, 0.10);
+    transform: translateY(-4px);
+    box-shadow:
+        0 24px 42px -10px rgba(6, 42, 22, 0.26),
+        0 12px 24px -6px var(--card-glow),
+        inset 0 1.5px 0 rgba(255, 255, 255, 1);
 }
 
 .hr-stat-top {
@@ -431,43 +648,51 @@ body.hr-portal-ui .content-area {
 }
 
 .hr-stat-icon {
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 19px;
+    color: var(--card-accent);
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, var(--card-tint) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow:
+        0 8px 16px -4px var(--card-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
 }
 
-.hr-stat-icon.green  { background: rgba(22, 184, 75, 0.14); color: #16a34a; }
-.hr-stat-icon.teal   { background: rgba(20, 184, 166, 0.14); color: #0d9488; }
-.hr-stat-icon.amber  { background: rgba(245, 158, 11, 0.15); color: #d97706; }
-.hr-stat-icon.purple { background: rgba(139, 92, 246, 0.14); color: #7c3aed; }
-
 .hr-trend-pill {
-    background: rgba(22, 184, 75, 0.12);
-    color: #15803d;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--card-tint);
+    color: var(--card-pill-text);
     font-size: 11px;
     font-weight: 700;
-    padding: 4px 9px;
+    padding: 4px 10px;
     border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.72);
 }
 
 .hr-stat-value {
-    font-size: 1.85rem;
+    font-size: 1.8rem;
     font-weight: 800;
-    color: #0f172a;
-    line-height: 1.1;
+    color: #061826;
+    line-height: 1.08;
     margin-bottom: 4px;
     position: relative;
     z-index: 2;
 }
 
 .hr-stat-label {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     color: #475569;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     position: relative;
     z-index: 2;
 }
@@ -475,60 +700,85 @@ body.hr-portal-ui .content-area {
 .hr-stat-wave {
     position: absolute;
     bottom: 0;
-    left: 0;
+    right: 0;
     width: 100%;
-    height: 44px;
+    height: 76%;
     pointer-events: none;
     z-index: 1;
 }
 
-/* ---------- Frosted Glass Cards (Events, Table, Quick Actions) ---------- */
+/* ---------- Bottom Split Row: Upcoming Events & Recent Table ---------- */
+.hr-bottom-row {
+    display: grid;
+    grid-template-columns: minmax(235px, 0.36fr) minmax(0, 0.64fr);
+    gap: 16px;
+    align-items: stretch;
+    flex: 1;
+}
+
+/* ---------- Frosted Glass Cards ---------- */
 .hr-glass-card {
-    background: var(--hr-glass-bg);
-    backdrop-filter: blur(14px);
+    position: relative;
+    background: rgba(255, 255, 255, 0.74);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border: 1px solid var(--hr-glass-border);
     border-radius: 20px;
-    box-shadow: 0 10px 28px rgba(15, 60, 35, 0.06);
+    box-shadow:
+        0 20px 38px -10px rgba(6, 42, 22, 0.22),
+        0 8px 18px -6px rgba(15, 60, 35, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
     overflow: hidden;
 }
 
 .hr-glass-card-header {
-    padding: 16px 20px 12px;
+    padding: 14px 18px 11px;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     border-bottom: 1px solid rgba(15, 70, 40, 0.06);
 }
 
 .hr-glass-card-title {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 15px;
+    gap: 9px;
+    font-size: 14px;
     font-weight: 700;
     color: #0f172a;
+    min-width: 0;
+}
+
+.hr-glass-card-title span:last-child {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .hr-title-icon {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
     border-radius: 9px;
     background: rgba(22, 184, 75, 0.14);
     color: #16a34a;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 14px;
+    font-size: 13px;
+    flex-shrink: 0;
 }
 
 .hr-view-link {
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 700;
     color: #15803d;
     text-decoration: none;
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .hr-view-link:hover {
@@ -537,16 +787,36 @@ body.hr-portal-ui .content-area {
 }
 
 /* Upcoming Events List */
+.hr-events-card {
+    position: relative;
+}
+
+.hr-events-watermark {
+    position: absolute;
+    right: -10px;
+    bottom: -14px;
+    font-size: 86px;
+    color: rgba(22, 184, 75, 0.08);
+    transform: rotate(-14deg);
+    pointer-events: none;
+    z-index: 0;
+}
+
 .hr-event-item {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 11px 14px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.65);
-    border: 1px solid rgba(255, 255, 255, 0.9);
-    margin-bottom: 10px;
+    gap: 11px;
+    padding: 9px 12px;
+    border-radius: 13px;
+    background: rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    margin-bottom: 9px;
     text-decoration: none;
+    box-shadow:
+        0 6px 14px -4px rgba(6, 42, 22, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
     transition: all 0.18s ease;
 }
 
@@ -560,9 +830,9 @@ body.hr-portal-ui .content-area {
 }
 
 .hr-event-date {
-    width: 46px;
-    height: 46px;
-    border-radius: 12px;
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -576,8 +846,8 @@ body.hr-portal-ui .content-area {
 .hr-event-date.d-blue   { background: rgba(59, 130, 246, 0.14); color: #2563eb; }
 .hr-event-date.d-purple { background: rgba(139, 92, 246, 0.14); color: #7c3aed; }
 
-.hr-event-date span.mon { font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
-.hr-event-date span.day { font-size: 16px; }
+.hr-event-date span.mon { font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.4px; }
+.hr-event-date span.day { font-size: 15px; }
 
 .hr-event-info {
     flex: 1;
@@ -585,7 +855,7 @@ body.hr-portal-ui .content-area {
 }
 
 .hr-event-name {
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
     color: #0f172a;
     white-space: nowrap;
@@ -594,13 +864,13 @@ body.hr-portal-ui .content-area {
 }
 
 .hr-event-time {
-    font-size: 11.5px;
+    font-size: 11px;
     color: #64748b;
 }
 
 .hr-event-arrow {
     color: #64748b;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 /* Recent Employees Table */
@@ -610,21 +880,22 @@ body.hr-portal-ui .content-area {
 }
 
 .hr-table thead th {
-    font-size: 11px !important;
+    font-size: 10px !important;
     font-weight: 700 !important;
-    letter-spacing: 0.6px;
+    letter-spacing: 0.55px;
     color: #64748b !important;
     text-transform: uppercase;
     border-bottom: 1px solid rgba(15, 70, 40, 0.08) !important;
-    padding: 12px 16px !important;
+    padding: 9px 10px !important;
     background: transparent !important;
+    white-space: nowrap;
 }
 
 .hr-table tbody td {
-    padding: 12px 16px !important;
+    padding: 9px 10px !important;
     border-bottom: 1px solid rgba(15, 70, 40, 0.06) !important;
     color: #334155 !important;
-    font-size: 13px;
+    font-size: 12px;
     vertical-align: middle;
 }
 
@@ -633,17 +904,26 @@ body.hr-portal-ui .content-area {
 }
 
 .hr-table tbody tr:hover {
-    background: rgba(255, 255, 255, 0.55);
+    background: rgba(255, 255, 255, 0.58);
+}
+
+.hr-emp-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
 }
 
 .hr-status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 4px 10px;
+    gap: 5px;
+    padding: 3px 9px;
     border-radius: 999px;
-    font-size: 11.5px;
+    font-size: 11px;
     font-weight: 700;
+    white-space: nowrap;
 }
 
 .hr-status-pill.active  { background: rgba(22, 184, 75, 0.14); color: #15803d; }
@@ -661,8 +941,8 @@ body.hr-portal-ui .content-area {
 .hr-quick-grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    padding: 16px;
+    gap: 10px;
+    padding: 14px;
 }
 
 .hr-quick-tile {
@@ -671,31 +951,38 @@ body.hr-portal-ui .content-area {
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 18px 10px;
-    border-radius: 16px;
+    padding: 15px 8px;
+    border-radius: 15px;
     background: rgba(255, 255, 255, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.94);
     text-decoration: none;
     color: #0f172a;
     transition: all 0.2s ease;
-    box-shadow: 0 4px 14px rgba(15, 60, 35, 0.04);
+    box-shadow:
+        0 10px 20px -6px rgba(6, 42, 22, 0.15),
+        0 3px 8px -2px rgba(15, 60, 35, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .hr-quick-tile:hover {
     background: #ffffff;
-    transform: translateY(-2px);
-    box-shadow: 0 8px 22px rgba(22, 184, 75, 0.14);
+    transform: translateY(-3px);
+    box-shadow:
+        0 16px 28px -6px rgba(15, 110, 50, 0.24),
+        0 6px 12px -2px rgba(15, 60, 35, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
     color: #0f5f2c;
 }
 
 .hr-quick-tile i {
-    font-size: 24px;
-    margin-bottom: 8px;
+    font-size: 22px;
+    margin-bottom: 6px;
 }
 
 .hr-quick-tile span {
-    font-size: 12.5px;
+    font-size: 11.8px;
     font-weight: 600;
+    line-height: 1.25;
 }
 
 /* Bottom Right Promo Card */
@@ -704,13 +991,17 @@ body.hr-portal-ui .content-area {
     border-radius: 20px;
     overflow: hidden;
     min-height: 175px;
+    flex: 1;
     background: linear-gradient(145deg, #062b17 0%, #0d4b29 60%, #156d3d 100%);
     color: #ffffff;
-    padding: 18px 20px;
+    padding: 18px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    box-shadow: 0 12px 28px rgba(6, 42, 22, 0.16);
+    justify-content: flex-end;
+    box-shadow:
+        0 22px 42px -10px rgba(4, 30, 16, 0.34),
+        0 10px 20px -6px rgba(6, 42, 22, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.28);
 }
 
 .hr-promo-card img.hr-promo-bg {
@@ -719,7 +1010,7 @@ body.hr-portal-ui .content-area {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0.38;
+    object-position: 86% 42%;
     pointer-events: none;
 }
 
@@ -727,7 +1018,7 @@ body.hr-portal-ui .content-area {
     content: "";
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(6, 42, 22, 0.20) 0%, rgba(4, 28, 15, 0.88) 100%);
+    background: linear-gradient(180deg, rgba(6, 42, 22, 0.05) 0%, rgba(5, 36, 19, 0.45) 55%, rgba(4, 28, 15, 0.92) 100%);
     pointer-events: none;
 }
 
@@ -736,17 +1027,12 @@ body.hr-portal-ui .content-area {
     z-index: 2;
 }
 
-.hr-promo-logo {
-    height: 28px;
-    width: auto;
-    object-fit: contain;
-}
-
 .hr-promo-title {
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 700;
     line-height: 1.3;
     margin-bottom: 10px;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 .hr-promo-dots {
@@ -757,26 +1043,243 @@ body.hr-portal-ui .content-area {
 
 .hr-promo-dots span {
     height: 4px;
-    width: 6px;
+    width: 5px;
     border-radius: 99px;
-    background: rgba(255, 255, 255, 0.35);
+    background: rgba(255, 255, 255, 0.38);
 }
 
 .hr-promo-dots span.active {
     width: 22px;
-    background: #38f278;
+    background: #38f57d;
 }
 
-/* ---------- HR Portal Subpage Compatibility (Tables, Cards, Forms) ---------- */
+/* ---------- Cross-Portal Modern 3D Frosted Design (Admin, Accountant, Employee, PM, Shared & HR Subpages) ---------- */
+
+/* Role Switcher inside Dark-Emerald Floating Sidebar */
+body.hr-portal-ui .role-switcher-card {
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(56, 242, 120, 0.22) !important;
+    border-radius: 14px !important;
+}
+
+/* Dashboard Hero Cards (Admin, Accountant, Employee, PM) */
+body.hr-portal-ui .dashboard-hero-card {
+    position: relative;
+    border-radius: 22px !important;
+    background:
+        linear-gradient(125deg, rgba(255, 255, 255, 0.90) 0%, rgba(235, 251, 241, 0.84) 55%, rgba(212, 245, 226, 0.72) 100%) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.92) !important;
+    box-shadow:
+        0 20px 38px -10px rgba(6, 42, 22, 0.22),
+        0 8px 18px -6px rgba(15, 60, 35, 0.14),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.98) !important;
+    overflow: hidden;
+    min-height: 205px;
+}
+
+body.hr-portal-ui .dashboard-hero-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url('../img/welcomebg.png') center center / cover no-repeat;
+    opacity: 0.42;
+    pointer-events: none;
+    z-index: 0;
+    -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.85) 60%, transparent 100%);
+    mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.85) 60%, transparent 100%);
+}
+
+body.hr-portal-ui .dashboard-hero-card .hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+body.hr-portal-ui .dashboard-hero-card .hero-greeting,
+body.hr-portal-ui .dashboard-hero-card .animated-greeting-box {
+    color: #06381c !important;
+    font-weight: 600;
+}
+
+body.hr-portal-ui .dashboard-hero-card .hero-title {
+    color: #062b17 !important;
+    font-weight: 800;
+}
+
+body.hr-portal-ui .dashboard-hero-card .hero-brand {
+    background: linear-gradient(90deg, #0b7d34 0%, #15b249 65%, #0ea557 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+body.hr-portal-ui .dashboard-hero-card .hero-divider {
+    background: linear-gradient(90deg, #0f9d42 0%, #2be876 100%) !important;
+}
+
+body.hr-portal-ui .dashboard-hero-card .hero-description {
+    color: #1e3a2a !important;
+}
+
+body.hr-portal-ui .dashboard-hero-card .hero-image-container {
+    z-index: 1;
+    opacity: 0.78;
+}
+
+/* Shared 3D Frosted Multi-Color Tokens for .custom-stat-card and .stat-card across All Portals */
+body.hr-portal-ui .custom-stat-card,
+body.hr-portal-ui .stat-card {
+    --card-accent: #059669;
+    --card-tint: rgba(16, 185, 129, 0.16);
+    --card-border-tint: rgba(16, 185, 129, 0.34);
+    --card-glow: rgba(16, 185, 129, 0.22);
+    position: relative !important;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 252, 255, 0.82) 100%) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--card-border-tint) !important;
+    border-top: 1px solid var(--card-border-tint) !important;
+    border-radius: 20px !important;
+    box-shadow:
+        0 18px 34px -10px rgba(6, 42, 22, 0.20),
+        0 8px 18px -6px var(--card-glow),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.98) !important;
+    overflow: hidden;
+    transition: transform 0.22s ease, box-shadow 0.22s ease !important;
+    color: #0f172a !important;
+}
+
+body.hr-portal-ui .custom-stat-card::after,
+body.hr-portal-ui .stat-card::after {
+    content: "";
+    position: absolute;
+    right: -24px;
+    bottom: -28px;
+    width: 145px;
+    height: 110px;
+    border-radius: 62% 38% 0 0 / 58% 42% 0 0;
+    background: radial-gradient(circle at 65% 65%, var(--card-glow) 0%, var(--card-tint) 52%, transparent 74%);
+    pointer-events: none;
+    z-index: 0;
+}
+
+body.hr-portal-ui .stat-card::before {
+    display: none !important;
+}
+
+body.hr-portal-ui .custom-stat-card:hover,
+body.hr-portal-ui .stat-card:hover {
+    transform: translateY(-4px) !important;
+    box-shadow:
+        0 24px 42px -10px rgba(6, 42, 22, 0.26),
+        0 12px 24px -6px var(--card-glow),
+        inset 0 1.5px 0 rgba(255, 255, 255, 1) !important;
+}
+
+/* Color Variants for Admin, Accountant, Employee & PM Cards */
+body.hr-portal-ui .custom-stat-card.card-users,
+body.hr-portal-ui .stat-card.success {
+    --card-accent: #059669;
+    --card-tint: rgba(16, 185, 129, 0.18);
+    --card-border-tint: rgba(16, 185, 129, 0.36);
+    --card-glow: rgba(16, 185, 129, 0.24);
+}
+
+body.hr-portal-ui .custom-stat-card.card-staff,
+body.hr-portal-ui .stat-card.primary {
+    --card-accent: #0284c7;
+    --card-tint: rgba(6, 182, 212, 0.18);
+    --card-border-tint: rgba(14, 165, 233, 0.36);
+    --card-glow: rgba(14, 165, 233, 0.22);
+}
+
+body.hr-portal-ui .custom-stat-card.card-shifts,
+body.hr-portal-ui .stat-card.warning {
+    --card-accent: #ea580c;
+    --card-tint: rgba(245, 158, 11, 0.19);
+    --card-border-tint: rgba(245, 158, 11, 0.38);
+    --card-glow: rgba(245, 158, 11, 0.22);
+}
+
+body.hr-portal-ui .custom-stat-card.card-pending,
+body.hr-portal-ui .stat-card.danger {
+    --card-accent: #7c3aed;
+    --card-tint: rgba(139, 92, 246, 0.18);
+    --card-border-tint: rgba(139, 92, 246, 0.36);
+    --card-glow: rgba(139, 92, 246, 0.22);
+}
+
+body.hr-portal-ui .stat-card.danger {
+    --card-accent: #e11d48;
+    --card-tint: rgba(244, 63, 94, 0.16);
+    --card-border-tint: rgba(244, 63, 94, 0.34);
+    --card-glow: rgba(244, 63, 94, 0.22);
+}
+
+body.hr-portal-ui .stat-card.secondary,
+body.hr-portal-ui .stat-card.info {
+    --card-accent: #4f46e5;
+    --card-tint: rgba(99, 102, 241, 0.16);
+    --card-border-tint: rgba(99, 102, 241, 0.34);
+    --card-glow: rgba(99, 102, 241, 0.22);
+}
+
+body.hr-portal-ui .custom-stat-card .stat-icon-wrapper,
+body.hr-portal-ui .stat-card .stat-card-icon {
+    position: relative;
+    z-index: 1;
+    width: 46px !important;
+    height: 46px !important;
+    border-radius: 14px !important;
+    color: var(--card-accent) !important;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, var(--card-tint) 100%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow:
+        0 8px 16px -4px var(--card-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+}
+
+body.hr-portal-ui .custom-stat-card .stat-content-wrapper,
+body.hr-portal-ui .stat-card .stat-card-value,
+body.hr-portal-ui .stat-card .stat-card-label {
+    position: relative;
+    z-index: 1;
+}
+
+body.hr-portal-ui .custom-stat-card .stat-number,
+body.hr-portal-ui .stat-card .stat-card-value {
+    color: #061826 !important;
+}
+
+body.hr-portal-ui .custom-stat-card .stat-label,
+body.hr-portal-ui .stat-card .stat-card-label {
+    color: #475569 !important;
+}
+
+/* Prevent collapsing in grid/card rows */
+body.hr-portal-ui .stat-card {
+    display: block;
+    height: 100%;
+    padding: 20px;
+}
+
+/* Audit / Content Glass Cards Across All Portals */
+body.hr-portal-ui .audit-logs-card,
 body.hr-portal-ui .card {
-    background: var(--hr-glass-bg) !important;
-    backdrop-filter: blur(14px);
+    background: rgba(255, 255, 255, 0.78) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
     border: 1px solid var(--hr-glass-border) !important;
-    border-radius: 18px !important;
-    box-shadow: 0 8px 24px rgba(15, 60, 35, 0.05);
-    color: #0f172a;
+    border-radius: 20px !important;
+    box-shadow:
+        0 20px 38px -10px rgba(6, 42, 22, 0.20),
+        0 8px 18px -6px rgba(15, 60, 35, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+    color: #0f172a !important;
 }
 
+body.hr-portal-ui .audit-card-header,
 body.hr-portal-ui .card-header {
     background: transparent !important;
     border-bottom: 1px solid rgba(15, 70, 40, 0.08) !important;
@@ -784,40 +1287,140 @@ body.hr-portal-ui .card-header {
     font-weight: 700;
 }
 
-body.hr-portal-ui .table {
+body.hr-portal-ui .audit-card-header .header-icon-box {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(16, 185, 129, 0.16) 100%) !important;
+    color: #059669 !important;
+    border: 1px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 6px 12px -4px rgba(16, 185, 129, 0.22);
+}
+
+body.hr-portal-ui .audit-card-header .header-title,
+body.hr-portal-ui .text-dark-title {
+    color: #0f172a !important;
+}
+
+/* Defense against legacy .text-white on light cards */
+body.hr-portal-ui .card > h4.text-white,
+body.hr-portal-ui .card-body > h4.text-white {
+    color: #061826 !important;
+}
+
+body.hr-portal-ui .table,
+body.hr-portal-ui .custom-audit-table {
     color: #334155 !important;
     --bs-table-bg: transparent;
+    background: transparent !important;
 }
 
-body.hr-portal-ui .table thead th {
+body.hr-portal-ui .table thead th,
+body.hr-portal-ui .custom-audit-table thead th {
     color: #64748b !important;
     border-color: rgba(15, 70, 40, 0.08) !important;
+    background: rgba(15, 70, 40, 0.03) !important;
 }
 
-body.hr-portal-ui .table tbody td {
+body.hr-portal-ui .table tbody td,
+body.hr-portal-ui .custom-audit-table tbody td {
     border-color: rgba(15, 70, 40, 0.06) !important;
     color: #334155 !important;
 }
 
-body.hr-portal-ui .stat-card {
-    background: var(--hr-glass-bg) !important;
-    border: 1px solid var(--hr-glass-border) !important;
-    color: #0f172a !important;
-}
-
-body.hr-portal-ui .stat-card-value {
-    color: #0f172a !important;
-}
-
-body.hr-portal-ui .stat-card-label {
-    color: #475569 !important;
+body.hr-portal-ui .table tbody tr:hover,
+body.hr-portal-ui .custom-audit-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.56) !important;
 }
 
 body.hr-portal-ui .form-control,
 body.hr-portal-ui .form-select {
-    background-color: rgba(255, 255, 255, 0.90) !important;
+    background-color: rgba(255, 255, 255, 0.92) !important;
     border-color: rgba(15, 70, 40, 0.16) !important;
     color: #0f172a !important;
+    border-radius: 12px;
+}
+
+body.hr-portal-ui .form-control:focus,
+body.hr-portal-ui .form-select:focus {
+    border-color: #16b84b !important;
+    box-shadow: 0 0 0 0.2rem rgba(22, 184, 75, 0.16) !important;
+}
+
+body.hr-portal-ui .list-group-item {
+    background: rgba(255, 255, 255, 0.72) !important;
+    border-color: rgba(15, 70, 40, 0.08) !important;
+    color: #0f172a !important;
+}
+
+/* Nav Pills & Calendar Filter Pills */
+body.hr-portal-ui .nav-pills .nav-link,
+body.hr-portal-ui .filter-pill {
+    background: rgba(255, 255, 255, 0.74);
+    border: 1px solid rgba(15, 70, 40, 0.10);
+    color: #334155;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+}
+
+body.hr-portal-ui .nav-pills .nav-link:hover,
+body.hr-portal-ui .filter-pill:hover {
+    background: #ffffff;
+    color: #0f5f2c;
+}
+
+body.hr-portal-ui .nav-pills .nav-link.active,
+body.hr-portal-ui .filter-pill.active {
+    background: linear-gradient(90deg, #13b84a 0%, #2be876 100%) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+    box-shadow: 0 6px 16px rgba(22, 184, 75, 0.30);
+}
+
+/* Readable Light Badges & Alerts (overriding dark-theme neon colors from app.css) */
+body.hr-portal-ui .badge.bg-success   { background: rgba(22, 184, 75, 0.16) !important; color: #15803d !important; }
+body.hr-portal-ui .badge.bg-warning   { background: rgba(245, 158, 11, 0.18) !important; color: #b45309 !important; }
+body.hr-portal-ui .badge.bg-danger    { background: rgba(239, 68, 68, 0.16) !important; color: #b91c1c !important; }
+body.hr-portal-ui .badge.bg-primary   { background: rgba(37, 99, 235, 0.14) !important; color: #1d4ed8 !important; }
+body.hr-portal-ui .badge.bg-info      { background: rgba(6, 182, 212, 0.16) !important; color: #0e7490 !important; }
+body.hr-portal-ui .badge.bg-secondary { background: rgba(100, 116, 139, 0.14) !important; color: #475569 !important; }
+
+body.hr-portal-ui .alert-success { background: rgba(22, 184, 75, 0.12) !important; color: #14532d !important; border-left: 4px solid #16b84b; }
+body.hr-portal-ui .alert-danger  { background: rgba(239, 68, 68, 0.12) !important; color: #991b1b !important; border-left: 4px solid #ef4444; }
+body.hr-portal-ui .alert-warning { background: rgba(245, 158, 11, 0.14) !important; color: #92400e !important; border-left: 4px solid #f59e0b; }
+body.hr-portal-ui .alert-info    { background: rgba(6, 182, 212, 0.12) !important; color: #155e75 !important; border-left: 4px solid #06b6d4; }
+
+/* FullCalendar Light Frosted Overrides */
+body.hr-portal-ui .fc {
+    --fc-border-color: rgba(15, 70, 40, 0.10);
+    --fc-page-bg-color: rgba(255, 255, 255, 0.50);
+    --fc-today-bg-color: rgba(22, 184, 75, 0.08);
+    color: #0f172a;
+}
+
+body.hr-portal-ui .fc .fc-button-primary {
+    background: linear-gradient(90deg, #13b84a 0%, #22c55e 100%) !important;
+    border-color: transparent !important;
+    color: #ffffff !important;
+}
+
+body.hr-portal-ui .fc .fc-col-header-cell-cushion,
+body.hr-portal-ui .fc .fc-daygrid-day-number {
+    color: #0f172a !important;
+    text-decoration: none;
+}
+
+/* Modals & Dropdowns in Light Mode */
+body.hr-portal-ui .modal-content {
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(18px);
+    color: #0f172a !important;
+    border: 1px solid rgba(15, 70, 40, 0.12) !important;
+    border-radius: 20px !important;
+}
+
+body.hr-portal-ui .btn-close {
+    filter: none !important;
 }
 
 body.hr-portal-ui .dropdown-menu:not(.dropdown-menu-dark) {
@@ -836,7 +1439,24 @@ body.hr-portal-ui .dropdown-menu:not(.dropdown-menu-dark) .dropdown-item:hover {
     background: rgba(22, 184, 75, 0.10) !important;
 }
 
-/* Responsive adjustments */
+/* ---------- Responsive Breakpoints ---------- */
+@media (max-width: 1199.98px) {
+    .hr-dash-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .hr-hero-bg-wrap {
+        right: 0;
+    }
+
+    .hr-dash-side {
+        padding-top: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+}
+
 @media (max-width: 991.98px) {
     body.hr-portal-ui .sidebar {
         top: 0;
@@ -847,20 +1467,48 @@ body.hr-portal-ui .dropdown-menu:not(.dropdown-menu-dark) .dropdown-item:hover {
         border-radius: 0 24px 24px 0 !important;
     }
 
+    .hr-stats-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .hr-bottom-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 767.98px) {
     .hr-hero-banner {
         flex-direction: column;
         align-items: flex-start;
-        padding: 24px 22px;
+        padding: 22px 20px;
+    }
+
+    .hr-hero-left {
+        max-width: 100%;
     }
 
     .hr-hero-robot-area {
+        position: relative;
+        right: auto;
+        bottom: auto;
         width: 100%;
         justify-content: center;
-        padding-right: 0;
-        margin-top: 8px;
+        margin-top: 12px;
+        margin-bottom: -18px;
     }
 
-    .hr-robot-speech-bubble {
-        margin-top: -40px;
+    .hr-robot-box {
+        width: 240px;
+        padding-right: 40px;
+    }
+
+    .hr-dash-side {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 479.98px) {
+    .hr-stats-row {
+        grid-template-columns: 1fr;
     }
 }

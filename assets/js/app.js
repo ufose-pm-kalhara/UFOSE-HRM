@@ -12,34 +12,28 @@ function toggleSidebar() {
     }
 }
 
-// Toggle light/dark theme
+// Light theme enforced globally (dark mode removed)
 function toggleTheme() {
-    const html = document.documentElement;
-    const currentTheme = html.getAttribute('data-theme') || 'dark';
-    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-    
-    html.setAttribute('data-theme', newTheme);
-    localStorage.setItem('theme', newTheme);
-    
-    updateThemeIcon(newTheme);
+    document.documentElement.setAttribute('data-theme', 'light');
+    try { localStorage.removeItem('theme'); } catch (e) {}
 }
 
-function updateThemeIcon(theme) {
-    const icon = document.getElementById('themeIcon');
-    if (icon) {
-        if (theme === 'light') {
-            icon.className = 'bi bi-sun';
-        } else {
-            icon.className = 'bi bi-moon-stars-fill';
-        }
-    }
-}
-
-// Load saved theme on boot
+// Enforce light theme and boot global helpers
 document.addEventListener('DOMContentLoaded', () => {
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    updateThemeIcon(savedTheme);
+    document.documentElement.setAttribute('data-theme', 'light');
+    try { localStorage.removeItem('theme'); } catch (e) {}
+
+    // Client-side quick filter on pages without a custom table search handler
+    const globalSearch = document.getElementById('hrGlobalSearchInput');
+    if (globalSearch && !document.getElementById('hrRecentEmployeesTable')) {
+        globalSearch.addEventListener('input', function() {
+            const q = this.value.trim().toLowerCase();
+            document.querySelectorAll('.content-area table tbody tr').forEach(function(row) {
+                if (row.querySelector('[colspan]')) return;
+                row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+            });
+        });
+    }
     
     // Inject CSRF tokens into AJAX requests if setup
     const csrfMeta = document.querySelector('meta[name="csrf-token"]');

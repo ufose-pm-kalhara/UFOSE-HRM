@@ -39,7 +39,7 @@
                 <span class="text-muted fs-xs fw-bold uppercase">Shifts Worked</span>
                 <i class="bi bi-calendar-check text-success fs-4"></i>
             </div>
-            <h4 class="h2 fw-bold text-white mb-1"><?= e($totalAttendance) ?></h4>
+            <h4 class="h2 fw-bold text-dark mb-1"><?= e($totalAttendance) ?></h4>
             <span class="fs-xs text-secondary">In selected month period</span>
         </div>
     </div>
@@ -50,7 +50,7 @@
                 <span class="text-muted fs-xs fw-bold uppercase">Avg Work Hours</span>
                 <i class="bi bi-hourglass-split text-primary fs-4"></i>
             </div>
-            <h4 class="h2 fw-bold text-white mb-1"><?= $avgHours !== null ? round((float)$avgHours, 1) . 'h' : '—' ?></h4>
+            <h4 class="h2 fw-bold text-dark mb-1"><?= $avgHours !== null ? round((float)$avgHours, 1) . 'h' : '—' ?></h4>
             <span class="fs-xs text-secondary">Per clocked shift</span>
         </div>
     </div>
@@ -61,7 +61,7 @@
                 <span class="text-muted fs-xs fw-bold uppercase">Late Arrival Count</span>
                 <i class="bi bi-alarm text-danger fs-4"></i>
             </div>
-            <h4 class="h2 fw-bold text-white mb-1"><?= e($lateCount) ?></h4>
+            <h4 class="h2 fw-bold text-dark mb-1"><?= e($lateCount) ?></h4>
             <span class="fs-xs text-secondary">Arrivals past grace period</span>
         </div>
     </div>
@@ -72,7 +72,7 @@
                 <span class="text-muted fs-xs fw-bold uppercase">Task Completion</span>
                 <i class="bi bi-check2-circle text-accent fs-4"></i>
             </div>
-            <h4 class="h2 fw-bold text-white mb-1"><?= e($taskStats['completion_rate']) ?>%</h4>
+            <h4 class="h2 fw-bold text-dark mb-1"><?= e($taskStats['completion_rate']) ?>%</h4>
             <span class="fs-xs text-secondary"><?= e($taskStats['done']) ?> / <?= e($taskStats['total']) ?> Tasks completed</span>
         </div>
     </div>

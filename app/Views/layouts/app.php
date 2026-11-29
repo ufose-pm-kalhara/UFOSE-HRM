@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 
 <head>
     <meta charset="UTF-8">
@@ -19,12 +19,10 @@
     <!-- Custom CSS -->
     <link href="<?= asset('css/app.css') ?>" rel="stylesheet">
     <?php $isHrPortal = (activeRole() === 'hr'); ?>
-    <?php if ($isHrPortal): ?>
-        <link href="<?= asset('css/hr-portal.css') ?>" rel="stylesheet">
-    <?php endif; ?>
+    <link href="<?= asset('css/hr-portal.css') ?>?v=<?= @filemtime(dirname(__DIR__, 3) . '/assets/css/hr-portal.css') ?: '2' ?>" rel="stylesheet">
 </head>
 
-<body class="<?= $isHrPortal ? 'hr-portal-ui' : '' ?>">
+<body class="hr-portal-ui">
     <?php include dirname(__DIR__) . '/partials/splash_intro.php'; ?>
     <div class="app-wrapper">
 
@@ -635,19 +633,17 @@
                             <i class="bi bi-search"></i>
                             <input type="text" id="hrGlobalSearchInput" name="q" placeholder="Search employees, departments..." autocomplete="off">
                         </form>
-                        <?php if (($currentPage ?? '') !== 'dashboard'): ?>
-                            <h1 class="page-title d-none d-md-block ms-3"><?= e($title ?? 'Dashboard') ?></h1>
-                        <?php endif; ?>
                     <?php else: ?>
-                        <h1 class="page-title"><?= e($title ?? 'Dashboard') ?></h1>
+                        <form action="javascript:void(0)" class="hr-topbar-search" onsubmit="return false;">
+                            <i class="bi bi-search"></i>
+                            <input type="text" id="hrGlobalSearchInput" placeholder="Filter records on this page..." autocomplete="off">
+                        </form>
+                    <?php endif; ?>
+                    <?php if (($currentPage ?? '') !== 'dashboard'): ?>
+                        <h1 class="page-title d-none d-md-block ms-2"><?= e($title ?? 'Dashboard') ?></h1>
                     <?php endif; ?>
                 </div>
                 <div class="top-navbar-right">
-                    <!-- Theme Toggle -->
-                    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle theme" aria-label="Toggle theme">
-                        <i class="bi bi-sun" id="themeIcon"></i>
-                    </button>
-
                     <!-- Notification Bell -->
                     <div class="dropdown">
                         <button class="notification-bell" data-bs-toggle="dropdown" aria-label="Notifications">

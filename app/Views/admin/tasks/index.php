@@ -15,7 +15,7 @@
         <a href="<?= url('admin/tasks?status=todo') ?>" class="text-decoration-none">
             <div class="stat-card secondary border-color <?= $statusFilter === 'todo' ? 'border-primary' : '' ?>">
                 <div class="stat-card-icon"><i class="bi bi-list-task"></i></div>
-                <div class="stat-card-value text-white"><?= e($statusCounts['todo']) ?></div>
+                <div class="stat-card-value"><?= e($statusCounts['todo']) ?></div>
                 <div class="stat-card-label">To Do</div>
             </div>
         </a>
@@ -24,7 +24,7 @@
         <a href="<?= url('admin/tasks?status=in_progress') ?>" class="text-decoration-none">
             <div class="stat-card primary border-color <?= $statusFilter === 'in_progress' ? 'border-primary' : '' ?>">
                 <div class="stat-card-icon text-accent"><i class="bi bi-play-circle"></i></div>
-                <div class="stat-card-value text-white"><?= e($statusCounts['in_progress']) ?></div>
+                <div class="stat-card-value"><?= e($statusCounts['in_progress']) ?></div>
                 <div class="stat-card-label">In Progress</div>
             </div>
         </a>
@@ -33,7 +33,7 @@
         <a href="<?= url('admin/tasks?status=done') ?>" class="text-decoration-none">
             <div class="stat-card success border-color <?= $statusFilter === 'done' ? 'border-primary' : '' ?>">
                 <div class="stat-card-icon"><i class="bi bi-check-circle"></i></div>
-                <div class="stat-card-value text-white"><?= e($statusCounts['done']) ?></div>
+                <div class="stat-card-value"><?= e($statusCounts['done']) ?></div>
                 <div class="stat-card-label">Completed</div>
             </div>
         </a>
@@ -42,7 +42,7 @@
         <a href="<?= url('admin/tasks?status=overdue') ?>" class="text-decoration-none">
             <div class="stat-card danger border-color <?= $statusFilter === 'overdue' ? 'border-primary' : '' ?>">
                 <div class="stat-card-icon"><i class="bi bi-exclamation-octagon"></i></div>
-                <div class="stat-card-value text-white"><?= e($statusCounts['overdue']) ?></div>
+                <div class="stat-card-value"><?= e($statusCounts['overdue']) ?></div>
                 <div class="stat-card-label">Overdue</div>
             </div>
         </a>

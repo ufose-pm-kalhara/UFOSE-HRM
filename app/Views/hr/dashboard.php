@@ -1,9 +1,11 @@
-<!-- Hero Banner with Animated Robot Mascot -->
-<div class="row mb-4 fade-in">
-    <div class="col-12">
+<!-- Exact HR Portal 2-Column Asymmetric Grid Layout -->
+<div class="hr-dash-layout fade-in">
+    <!-- Left Main Column: Hero Banner + 4 Stat Cards + Events/Table Row -->
+    <div class="hr-dash-main">
+        <!-- Hero Banner with Animated Robot Mascot -->
         <div class="hr-hero-banner">
             <div class="hr-hero-bg-wrap">
-                <img src="<?= asset('img/loginbgre.png') ?>" alt="" class="hr-hero-bg-photo">
+                <img src="<?= asset('img/welcomebg.png') ?>" alt="" class="hr-hero-bg-photo">
             </div>
 
             <div class="hr-hero-left">
@@ -18,7 +20,7 @@
                 </h1>
 
                 <p class="hr-hero-subtitle">
-                    Manage employees, attendance, and more with ease and efficiency.
+                    Manage employees, attendance, and more<br class="d-none d-sm-inline"> with ease and efficiency.
                 </p>
 
                 <a href="<?= url('hr/employees') ?>" class="hr-explore-btn">
@@ -33,7 +35,7 @@
                     $robot = [
                         'state' => 'idle',
                         'auto'  => true,
-                        'width' => '260px',
+                        'width' => '230px',
                         'label' => 'Animated robot mascot',
                     ];
                     include dirname(__DIR__) . '/partials/robot.php';
@@ -41,181 +43,177 @@
                 </div>
             </div>
         </div>
-    </div>
-</div>
 
-<!-- Main Dashboard Grid: Left 9 Cols (Stats + Events + Recent Table) | Right 3 Cols (Quick Actions + Promo) -->
-<div class="row g-4 fade-in stagger-item">
-    <!-- Left / Main Area -->
-    <div class="col-xl-9">
-        <!-- 4 Stat Cards -->
-        <div class="row g-3 mb-4">
-            <div class="col-md-3 col-sm-6">
-                <div class="hr-stat-card">
+        <!-- 4 Frosted KPI Stat Cards -->
+        <div class="hr-stats-row">
+            <?php
+            $kpiCards = [
+                [
+                    'theme' => 'theme-emerald',
+                    'icon'  => 'bi-people-fill',
+                    'value' => $totalEmployees,
+                    'label' => 'Active Employees',
+                    'c1'    => 'rgba(16, 185, 129, 0.14)',
+                    'c2'    => 'rgba(16, 185, 129, 0.34)',
+                    'c3'    => 'rgba(5, 150, 105, 0.72)',
+                ],
+                [
+                    'theme' => 'theme-cyan',
+                    'icon'  => 'bi-calendar2-check-fill',
+                    'value' => $todayAttendance,
+                    'label' => "Today's Attendance",
+                    'c1'    => 'rgba(6, 182, 212, 0.14)',
+                    'c2'    => 'rgba(14, 165, 233, 0.32)',
+                    'c3'    => 'rgba(2, 132, 199, 0.72)',
+                ],
+                [
+                    'theme' => 'theme-amber',
+                    'icon'  => 'bi-send-fill',
+                    'value' => $pendingLeaves,
+                    'label' => 'Pending Leaves',
+                    'c1'    => 'rgba(245, 158, 11, 0.15)',
+                    'c2'    => 'rgba(249, 115, 22, 0.34)',
+                    'c3'    => 'rgba(234, 88, 12, 0.72)',
+                ],
+                [
+                    'theme' => 'theme-violet',
+                    'icon'  => 'bi-envelope-fill',
+                    'value' => $pendingInvites,
+                    'label' => 'Pending Invitations',
+                    'c1'    => 'rgba(139, 92, 246, 0.14)',
+                    'c2'    => 'rgba(124, 58, 237, 0.34)',
+                    'c3'    => 'rgba(109, 40, 217, 0.72)',
+                ],
+            ];
+            foreach ($kpiCards as $kpi):
+            ?>
+                <div class="hr-stat-card <?= $kpi['theme'] ?>">
                     <div class="hr-stat-top">
-                        <div class="hr-stat-icon green"><i class="bi bi-people-fill"></i></div>
-                        <span class="hr-trend-pill">↑ +0%</span>
+                        <div class="hr-stat-icon"><i class="bi <?= $kpi['icon'] ?>"></i></div>
+                        <span class="hr-trend-pill"><i class="bi bi-graph-up-arrow"></i> +0%</span>
                     </div>
-                    <div class="hr-stat-value"><?= e($totalEmployees) ?></div>
-                    <div class="hr-stat-label">Active Employees</div>
-                    <svg class="hr-stat-wave" viewBox="0 0 300 50" preserveAspectRatio="none">
-                        <path d="M0,38 C70,12 135,48 210,20 C255,4 285,18 300,14 L300,50 L0,50 Z" fill="rgba(22, 184, 75, 0.16)"/>
+                    <div class="hr-stat-value"><?= e($kpi['value']) ?></div>
+                    <div class="hr-stat-label"><?= e($kpi['label']) ?></div>
+                    <svg class="hr-stat-wave" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">
+                        <path d="M120,120 C155,75 185,48 235,38 C268,32 288,18 300,8 L300,120 Z" fill="<?= $kpi['c1'] ?>"/>
+                        <path d="M40,120 C115,105 165,78 225,58 C262,46 285,36 300,26 L300,120 Z" fill="<?= $kpi['c2'] ?>"/>
+                        <path d="M145,120 C200,104 238,76 272,56 C286,48 295,44 300,42 L300,120 Z" fill="<?= $kpi['c3'] ?>"/>
+                        <g fill="rgba(255, 255, 255, 0.48)">
+                            <circle cx="242" cy="88" r="1.8"/><circle cx="254" cy="88" r="1.8"/><circle cx="266" cy="88" r="1.8"/><circle cx="278" cy="88" r="1.8"/>
+                            <circle cx="242" cy="98" r="1.8"/><circle cx="254" cy="98" r="1.8"/><circle cx="266" cy="98" r="1.8"/><circle cx="278" cy="98" r="1.8"/>
+                            <circle cx="242" cy="108" r="1.8"/><circle cx="254" cy="108" r="1.8"/><circle cx="266" cy="108" r="1.8"/><circle cx="278" cy="108" r="1.8"/>
+                        </g>
                     </svg>
                 </div>
-            </div>
-
-            <div class="col-md-3 col-sm-6">
-                <div class="hr-stat-card">
-                    <div class="hr-stat-top">
-                        <div class="hr-stat-icon teal"><i class="bi bi-calendar-check-fill"></i></div>
-                        <span class="hr-trend-pill">↑ +0%</span>
-                    </div>
-                    <div class="hr-stat-value"><?= e($todayAttendance) ?></div>
-                    <div class="hr-stat-label">Today's Attendance</div>
-                    <svg class="hr-stat-wave" viewBox="0 0 300 50" preserveAspectRatio="none">
-                        <path d="M0,36 C80,45 150,10 225,26 C265,34 285,20 300,16 L300,50 L0,50 Z" fill="rgba(20, 184, 166, 0.16)"/>
-                    </svg>
-                </div>
-            </div>
-
-            <div class="col-md-3 col-sm-6">
-                <div class="hr-stat-card">
-                    <div class="hr-stat-top">
-                        <div class="hr-stat-icon amber"><i class="bi bi-send-fill"></i></div>
-                        <span class="hr-trend-pill">↑ +0%</span>
-                    </div>
-                    <div class="hr-stat-value"><?= e($pendingLeaves) ?></div>
-                    <div class="hr-stat-label">Pending Leaves</div>
-                    <svg class="hr-stat-wave" viewBox="0 0 300 50" preserveAspectRatio="none">
-                        <path d="M0,30 C70,48 160,12 230,28 C270,38 288,18 300,12 L300,50 L0,50 Z" fill="rgba(245, 158, 11, 0.16)"/>
-                    </svg>
-                </div>
-            </div>
-
-            <div class="col-md-3 col-sm-6">
-                <div class="hr-stat-card">
-                    <div class="hr-stat-top">
-                        <div class="hr-stat-icon purple"><i class="bi bi-envelope-fill"></i></div>
-                        <span class="hr-trend-pill">↑ +0%</span>
-                    </div>
-                    <div class="hr-stat-value"><?= e($pendingInvites) ?></div>
-                    <div class="hr-stat-label">Pending Invitations</div>
-                    <svg class="hr-stat-wave" viewBox="0 0 300 50" preserveAspectRatio="none">
-                        <path d="M0,35 C85,15 155,45 235,22 C270,12 288,24 300,18 L300,50 L0,50 Z" fill="rgba(139, 92, 246, 0.16)"/>
-                    </svg>
-                </div>
-            </div>
+            <?php endforeach; ?>
         </div>
 
         <!-- Bottom Row: Upcoming Events & Recent Employee Registrations -->
-        <div class="row g-4">
+        <div class="hr-bottom-row">
             <!-- Upcoming Events -->
-            <div class="col-lg-5">
-                <div class="hr-glass-card h-100">
-                    <div class="hr-glass-card-header">
-                        <div class="hr-glass-card-title">
-                            <span class="hr-title-icon"><i class="bi bi-calendar-event-fill"></i></span>
-                            <span>Upcoming Events</span>
-                        </div>
-                        <a href="<?= url('shared/calendar') ?>" class="hr-view-link">
-                            View Calendar <i class="bi bi-arrow-right"></i>
-                        </a>
+            <div class="hr-glass-card hr-events-card h-100">
+                <div class="hr-glass-card-header">
+                    <div class="hr-glass-card-title">
+                        <span class="hr-title-icon"><i class="bi bi-calendar-event-fill"></i></span>
+                        <span>Upcoming Events</span>
                     </div>
-                    <div class="p-3">
-                        <?php if (empty($upcomingEvents)): ?>
-                            <div class="text-center py-4 text-muted">
-                                <i class="bi bi-calendar2-check fs-2 d-block mb-2 text-success opacity-50"></i>
-                                <div class="fs-sm fw-semibold text-dark">No upcoming events</div>
-                                <div class="fs-xs">Check the calendar for scheduled meetings or holidays.</div>
-                            </div>
-                        <?php else: ?>
-                            <?php
-                            $dateColors = ['d-green', 'd-blue', 'd-purple'];
-                            foreach ($upcomingEvents as $idx => $ev):
-                                $ts = strtotime($ev['date']);
-                                $mon = strtoupper(date('M', $ts));
-                                $day = date('d', $ts);
-                                $colorClass = $dateColors[$idx % count($dateColors)];
-                            ?>
-                                <a href="<?= url('shared/calendar') ?>" class="hr-event-item">
-                                    <div class="hr-event-date <?= $colorClass ?>">
-                                        <span class="mon"><?= e($mon) ?></span>
-                                        <span class="day"><?= e($day) ?></span>
-                                    </div>
-                                    <div class="hr-event-info">
-                                        <div class="hr-event-name"><?= e($ev['title']) ?></div>
-                                        <div class="hr-event-time"><?= e($ev['time']) ?></div>
-                                    </div>
-                                    <i class="bi bi-arrow-right hr-event-arrow"></i>
-                                </a>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </div>
+                    <a href="<?= url('shared/calendar') ?>" class="hr-view-link">
+                        View Calendar <i class="bi bi-arrow-right"></i>
+                    </a>
                 </div>
+                <div class="p-3 position-relative">
+                    <?php if (empty($upcomingEvents)): ?>
+                        <div class="text-center py-4 text-muted position-relative" style="z-index: 1;">
+                            <i class="bi bi-calendar2-check fs-2 d-block mb-2 text-success opacity-50"></i>
+                            <div class="fs-sm fw-semibold text-dark">No upcoming events</div>
+                            <div class="fs-xs">Check the calendar for scheduled meetings or holidays.</div>
+                        </div>
+                    <?php else: ?>
+                        <?php
+                        $dateColors = ['d-green', 'd-blue', 'd-purple'];
+                        foreach ($upcomingEvents as $idx => $ev):
+                            $ts = strtotime($ev['date']);
+                            $mon = strtoupper(date('M', $ts));
+                            $day = date('d', $ts);
+                            $colorClass = $dateColors[$idx % count($dateColors)];
+                        ?>
+                            <a href="<?= url('shared/calendar') ?>" class="hr-event-item">
+                                <div class="hr-event-date <?= $colorClass ?>">
+                                    <span class="mon"><?= e($mon) ?></span>
+                                    <span class="day"><?= e($day) ?></span>
+                                </div>
+                                <div class="hr-event-info">
+                                    <div class="hr-event-name"><?= e($ev['title']) ?></div>
+                                    <div class="hr-event-time"><?= e($ev['time']) ?></div>
+                                </div>
+                                <i class="bi bi-arrow-right hr-event-arrow"></i>
+                            </a>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </div>
+                <i class="bi bi-calendar3 hr-events-watermark" aria-hidden="true"></i>
             </div>
 
             <!-- Recent Employee Registrations & Invites -->
-            <div class="col-lg-7">
-                <div class="hr-glass-card h-100">
-                    <div class="hr-glass-card-header">
-                        <div class="hr-glass-card-title">
-                            <span class="hr-title-icon"><i class="bi bi-people-fill"></i></span>
-                            <span>Recent Employee Registrations &amp; Invites</span>
-                        </div>
-                        <a href="<?= url('hr/employees') ?>" class="hr-view-link">
-                            View All <i class="bi bi-arrow-right"></i>
-                        </a>
+            <div class="hr-glass-card h-100">
+                <div class="hr-glass-card-header">
+                    <div class="hr-glass-card-title">
+                        <span class="hr-title-icon"><i class="bi bi-people-fill"></i></span>
+                        <span>Recent Employee Registrations &amp; Invites</span>
                     </div>
-                    <div class="p-2">
-                        <?php if (empty($recentEmployees)): ?>
-                            <p class="text-muted text-center my-4">No employees found.</p>
-                        <?php else: ?>
-                            <div class="table-responsive">
-                                <table class="table hr-table align-middle" id="hrRecentEmployeesTable">
-                                    <thead>
+                    <a href="<?= url('hr/employees') ?>" class="hr-view-link">
+                        View All <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="p-2">
+                    <?php if (empty($recentEmployees)): ?>
+                        <p class="text-muted text-center my-4">No employees found.</p>
+                    <?php else: ?>
+                        <div class="table-responsive">
+                            <table class="table hr-table align-middle" id="hrRecentEmployeesTable">
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                        <th>Position</th>
+                                        <th>Status</th>
+                                        <th>Joined At</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php foreach ($recentEmployees as $emp): ?>
                                         <tr>
-                                            <th>Name</th>
-                                            <th>Email</th>
-                                            <th>Position</th>
-                                            <th>Status</th>
-                                            <th>Joined At</th>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <img src="<?= avatar($emp['avatar_path'] ?? null) ?>" alt="Avatar" class="hr-emp-avatar">
+                                                    <span class="fw-bold text-dark text-nowrap"><?= e($emp['name']) ?></span>
+                                                </div>
+                                            </td>
+                                            <td class="fs-xs text-nowrap"><?= e($emp['email']) ?></td>
+                                            <td><span class="fw-medium text-secondary text-nowrap"><?= e($emp['position'] ?: 'Employee') ?></span></td>
+                                            <td>
+                                                <?php if ($emp['status'] === 'active'): ?>
+                                                    <span class="hr-status-pill active"><span class="dot"></span>Active</span>
+                                                <?php elseif ($emp['status'] === 'suspended'): ?>
+                                                    <span class="hr-status-pill suspended"><span class="dot"></span>Suspended</span>
+                                                <?php else: ?>
+                                                    <span class="hr-status-pill pending"><span class="dot"></span>Pending</span>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td class="text-muted fs-xs text-nowrap"><?= formatDateTime($emp['created_at']) ?></td>
                                         </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php foreach ($recentEmployees as $emp): ?>
-                                            <tr>
-                                                <td>
-                                                    <div class="d-flex align-items-center gap-2">
-                                                        <img src="<?= avatar($emp['avatar_path'] ?? null) ?>" alt="Avatar" class="rounded-circle" style="width:30px; height:30px; object-fit:cover;">
-                                                        <span class="fw-bold text-dark"><?= e($emp['name']) ?></span>
-                                                    </div>
-                                                </td>
-                                                <td class="fs-xs"><?= e($emp['email']) ?></td>
-                                                <td><span class="fw-medium text-secondary"><?= e($emp['position'] ?: 'Employee') ?></span></td>
-                                                <td>
-                                                    <?php if ($emp['status'] === 'active'): ?>
-                                                        <span class="hr-status-pill active"><span class="dot"></span>Active</span>
-                                                    <?php elseif ($emp['status'] === 'suspended'): ?>
-                                                        <span class="hr-status-pill suspended"><span class="dot"></span>Suspended</span>
-                                                    <?php else: ?>
-                                                        <span class="hr-status-pill pending"><span class="dot"></span>Pending</span>
-                                                    <?php endif; ?>
-                                                </td>
-                                                <td class="text-muted fs-xs"><?= formatDateTime($emp['created_at']) ?></td>
-                                            </tr>
-                                        <?php endforeach; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-                        <?php endif; ?>
-                    </div>
+                                    <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </div>
     </div>
 
     <!-- Right Sidebar Column: Quick Actions + Promo Card -->
-    <div class="col-xl-3 d-flex flex-column gap-4">
+    <div class="hr-dash-side">
         <!-- Quick Actions -->
         <div class="hr-glass-card">
             <div class="hr-glass-card-header">
@@ -230,30 +228,27 @@
             <div class="hr-quick-grid">
                 <a href="<?= url('hr/employees/invite') ?>" class="hr-quick-tile">
                     <i class="bi bi-person-plus-fill text-success"></i>
-                    <span>Add Employee</span>
+                    <span>Add<br>Employee</span>
                 </a>
                 <a href="<?= url('hr/attendance') ?>" class="hr-quick-tile">
                     <i class="bi bi-calendar-check-fill" style="color: #0d9488;"></i>
-                    <span>Mark Attendance</span>
+                    <span>Mark<br>Attendance</span>
                 </a>
                 <a href="<?= url('hr/leave-requests') ?>" class="hr-quick-tile">
                     <i class="bi bi-send-fill text-success"></i>
-                    <span>Manage Leaves</span>
+                    <span>Manage<br>Leaves</span>
                 </a>
                 <a href="<?= url('hr/reports') ?>" class="hr-quick-tile">
                     <i class="bi bi-bar-chart-fill text-success"></i>
-                    <span>View Reports</span>
+                    <span>View<br>Reports</span>
                 </a>
             </div>
         </div>
 
         <!-- Brand Feature Card -->
-        <div class="hr-promo-card flex-grow-1">
-            <img src="<?= asset('img/loginbgre.png') ?>" alt="UFOSE Workplace" class="hr-promo-bg">
-            <div class="hr-promo-content d-flex justify-content-end">
-                <img src="<?= asset('img/ufose logo.png') ?>" alt="UFOSE Software" class="hr-promo-logo">
-            </div>
-            <div class="hr-promo-content mt-4">
+        <div class="hr-promo-card">
+            <img src="<?= asset('img/loginBG.png') ?>" alt="UFOSE Software Campus" class="hr-promo-bg">
+            <div class="hr-promo-content">
                 <div class="hr-promo-title">Building a<br>Better Workplace Together</div>
                 <div class="hr-promo-dots">
                     <span class="active"></span>

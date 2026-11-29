@@ -62,11 +62,15 @@ html.ufose-intro-seen #ufose-splash-screen {
 }
 #ufoseSplashVideo {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    z-index: 1;
+    opacity: 1;
+    visibility: visible;
     pointer-events: none;
     user-select: none;
 }
@@ -79,9 +83,13 @@ html.ufose-intro-seen #ufose-splash-screen {
 
 <div id="ufose-splash-screen" class="<?= $useChristmasVideoReveal ? 'splash-video-mode' : '' ?>" role="dialog" aria-label="UFOSE Loading Animation">
     <?php if ($useChristmasVideoReveal): ?>
-        <video id="ufoseSplashVideo" autoplay muted playsinline preload="auto" aria-label="UFOSE Software Christmas Reveal">
-            <source src="<?= asset('img/revealChristmas.mp4') ?>" type="video/mp4">
-        </video>
+        <video id="ufoseSplashVideo"
+               src="<?= asset('img/revealChristmas.mp4') ?>"
+               autoplay
+               playsinline
+               webkit-playsinline
+               preload="auto"
+               aria-label="UFOSE Software Christmas Reveal"></video>
     <?php else: ?>
         <svg id="ufoseSplashStage" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid meet" shape-rendering="geometricPrecision" role="img" aria-label="UFOSE Software">
             <defs>
@@ -126,12 +134,15 @@ html.ufose-intro-seen #ufose-splash-screen {
     if (!splash) return;
 
     var dismissed = false;
+    var hasStarted = false;
+    var startWatchdog = null;
     var fallbackTimer = null;
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function dismiss() {
         if (dismissed) return;
         dismissed = true;
+        if (startWatchdog) clearTimeout(startWatchdog);
         if (fallbackTimer) clearTimeout(fallbackTimer);
         if (video) {
             try { video.pause(); } catch(e) {}
@@ -151,20 +162,54 @@ html.ufose-intro-seen #ufose-splash-screen {
         return;
     }
 
-    video.muted = true;
+    video.defaultMuted = false;
+    video.muted = false;
+    video.playsInline = true;
+
+    function tryPlay() {
+        if (dismissed) return;
+        try {
+            var p = video.play();
+            if (p && typeof p.catch === 'function') {
+                p.catch(function() {
+                    // If browser blocks unmuted autoplay on fresh load, fall back to muted autoplay so the video still plays
+                    if (!video.muted) {
+                        video.muted = true;
+                        var p2 = video.play();
+                        if (p2 && typeof p2.catch === 'function') {
+                            p2.catch(function() { dismiss(); });
+                        }
+                    } else {
+                        dismiss();
+                    }
+                });
+            }
+        } catch(e) {}
+    }
+
+    video.addEventListener('playing', function() {
+        hasStarted = true;
+        if (startWatchdog) clearTimeout(startWatchdog);
+        if (fallbackTimer) clearTimeout(fallbackTimer);
+        var ms = (video.duration && isFinite(video.duration)) ? Math.ceil(video.duration * 1000) + 800 : 11500;
+        fallbackTimer = setTimeout(dismiss, ms);
+    });
+
+    video.addEventListener('canplay', tryPlay);
     video.addEventListener('ended', dismiss);
     video.addEventListener('error', dismiss);
 
-    var playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(function() {
-            // Autoplay blocked by browser policy; dismiss gracefully instead of hanging
-            dismiss();
-        });
-    }
+    tryPlay();
 
-    // Safety fallback timeout matching the ~10s video length
-    fallbackTimer = setTimeout(dismiss, 11500);
+    // If video fails to start playing within 4s (e.g. unreachable file/codec), move to page without hanging
+    startWatchdog = setTimeout(function() {
+        if (!hasStarted && (video.readyState < 2 || video.paused)) {
+            dismiss();
+        }
+    }, 4000);
+
+    // Overall safety cap
+    fallbackTimer = setTimeout(dismiss, 12000);
 })();
 </script>
 <?php else: ?>

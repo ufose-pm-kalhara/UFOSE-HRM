@@ -18,9 +18,13 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- Custom CSS -->
     <link href="<?= asset('css/app.css') ?>" rel="stylesheet">
+    <?php $isHrPortal = (activeRole() === 'hr'); ?>
+    <?php if ($isHrPortal): ?>
+        <link href="<?= asset('css/hr-portal.css') ?>" rel="stylesheet">
+    <?php endif; ?>
 </head>
 
-<body>
+<body class="<?= $isHrPortal ? 'hr-portal-ui' : '' ?>">
     <?php include dirname(__DIR__) . '/partials/splash_intro.php'; ?>
     <div class="app-wrapper">
 
@@ -626,7 +630,17 @@
                     <button class="sidebar-toggle" onclick="toggleSidebar()" aria-label="Toggle sidebar">
                         <i class="bi bi-list"></i>
                     </button>
-                    <h1 class="page-title"><?= e($title ?? 'Dashboard') ?></h1>
+                    <?php if ($isHrPortal): ?>
+                        <form action="<?= url('hr/employees') ?>" method="GET" class="hr-topbar-search" onsubmit="return handleHrGlobalSearch(event)">
+                            <i class="bi bi-search"></i>
+                            <input type="text" id="hrGlobalSearchInput" name="q" placeholder="Search employees, departments..." autocomplete="off">
+                        </form>
+                        <?php if (($currentPage ?? '') !== 'dashboard'): ?>
+                            <h1 class="page-title d-none d-md-block ms-3"><?= e($title ?? 'Dashboard') ?></h1>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <h1 class="page-title"><?= e($title ?? 'Dashboard') ?></h1>
+                    <?php endif; ?>
                 </div>
                 <div class="top-navbar-right">
                     <!-- Theme Toggle -->

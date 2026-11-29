@@ -46,6 +46,44 @@ class HRController extends Controller
             "SELECT * FROM users WHERE role = 'employee' ORDER BY created_at DESC LIMIT 5"
         );
 
+        // Fetch upcoming events (meetings & holidays) for the HR dashboard widget
+        $upcomingEvents = [];
+        try {
+            $meetings = $db->fetchAll(
+                "SELECT title, start_datetime, end_datetime, 'meeting' AS event_type
+                 FROM meetings
+                 WHERE start_datetime >= ? AND status != 'cancelled'
+                 ORDER BY start_datetime ASC LIMIT 3",
+                [$today . ' 00:00:00']
+            );
+            foreach ($meetings as $m) {
+                $upcomingEvents[] = [
+                    'title' => $m['title'],
+                    'date' => date('Y-m-d', strtotime($m['start_datetime'])),
+                    'time' => date('g:i A', strtotime($m['start_datetime'])) . ($m['end_datetime'] ? ' – ' . date('g:i A', strtotime($m['end_datetime'])) : ''),
+                    'type' => 'meeting',
+                ];
+            }
+
+            $holidays = $db->fetchAll(
+                "SELECT name AS title, date FROM holidays WHERE date >= ? ORDER BY date ASC LIMIT 3",
+                [$today]
+            );
+            foreach ($holidays as $h) {
+                $upcomingEvents[] = [
+                    'title' => $h['title'],
+                    'date' => $h['date'],
+                    'time' => 'All Day',
+                    'type' => 'holiday',
+                ];
+            }
+
+            usort($upcomingEvents, fn($a, $b) => strcmp($a['date'], $b['date']));
+            $upcomingEvents = array_slice($upcomingEvents, 0, 3);
+        } catch (\Throwable $e) {
+            $upcomingEvents = [];
+        }
+
         $layout = 'app';
         $title = 'HR Dashboard';
         $page = 'dashboard';
@@ -53,7 +91,7 @@ class HRController extends Controller
         $this->view('hr.dashboard', compact(
             'layout', 'title', 'page',
             'pendingLeaves', 'pendingInvites', 'todayAttendance',
-            'totalEmployees', 'recentEmployees'
+            'totalEmployees', 'recentEmployees', 'upcomingEvents'
         ));
     }
 

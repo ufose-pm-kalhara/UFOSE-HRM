@@ -1,0 +1,866 @@
+/* ==========================================================================
+   UFOSE HRM — HR Portal Frosted Emerald UI Theme
+   Scoped strictly to body.hr-portal-ui so Admin, Accountant, PM, Employee,
+   and Auth pages remain completely unchanged.
+   ========================================================================== */
+
+body.hr-portal-ui {
+    --hr-bg-base: linear-gradient(135deg, #e5f6ec 0%, #f4fbf7 48%, #daf3e5 100%);
+    --hr-glass-bg: rgba(255, 255, 255, 0.80);
+    --hr-glass-bg-strong: rgba(255, 255, 255, 0.90);
+    --hr-glass-border: rgba(255, 255, 255, 0.92);
+    --hr-text-dark: #0f172a;
+    --hr-text-muted: #52637a;
+    --hr-emerald: #16b84b;
+    --hr-emerald-bright: #28e878;
+    --hr-emerald-dark: #062b17;
+
+    /* Override global theme tokens for HR portal subpages */
+    --bg-primary: #eef9f2;
+    --bg-secondary: rgba(255, 255, 255, 0.85);
+    --bg-card: rgba(255, 255, 255, 0.84);
+    --bg-input: rgba(255, 255, 255, 0.92);
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --border-color: rgba(15, 70, 40, 0.10);
+
+    background: var(--hr-bg-base) !important;
+    background-attachment: fixed !important;
+    color: var(--hr-text-dark) !important;
+}
+
+/* Soft ambient mint glows (can be replaced by user custom background later) */
+body.hr-portal-ui::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(circle at 18% 12%, rgba(40, 232, 120, 0.20) 0%, transparent 40%),
+        radial-gradient(circle at 86% 22%, rgba(22, 184, 75, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 70% 88%, rgba(16, 185, 129, 0.14) 0%, transparent 45%);
+}
+
+body.hr-portal-ui .app-wrapper {
+    position: relative;
+    z-index: 1;
+}
+
+/* ---------- Floating Dark-Emerald Glass Sidebar ---------- */
+body.hr-portal-ui .sidebar {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    bottom: 16px;
+    height: calc(100vh - 32px) !important;
+    width: 245px;
+    border-radius: 24px !important;
+    background: linear-gradient(175deg, #062b17 0%, #0a4224 46%, #042112 100%) !important;
+    border: 1px solid rgba(56, 242, 120, 0.18) !important;
+    box-shadow: 0 22px 48px rgba(4, 34, 18, 0.24) !important;
+    overflow: hidden;
+    backdrop-filter: blur(18px);
+}
+
+body.hr-portal-ui .sidebar-brand {
+    padding: 20px 20px 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+body.hr-portal-ui .sidebar-nav {
+    padding: 10px 12px;
+}
+
+body.hr-portal-ui .nav-section-label {
+    color: rgba(255, 255, 255, 0.45) !important;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    padding: 12px 12px 6px;
+}
+
+body.hr-portal-ui .sidebar-nav .nav-link {
+    color: rgba(255, 255, 255, 0.84) !important;
+    border-radius: 13px !important;
+    padding: 10px 14px;
+    margin-bottom: 3px;
+    font-weight: 500;
+    font-size: 13.5px;
+    transition: all 0.2s ease;
+}
+
+body.hr-portal-ui .sidebar-nav .nav-link i {
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 15px;
+}
+
+body.hr-portal-ui .sidebar-nav .nav-link:hover {
+    background: rgba(255, 255, 255, 0.10) !important;
+    color: #ffffff !important;
+}
+
+body.hr-portal-ui .sidebar-nav .nav-link.active {
+    background: linear-gradient(90deg, #16b84b 0%, #27e878 100%) !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    box-shadow: 0 8px 20px rgba(22, 184, 75, 0.38) !important;
+}
+
+body.hr-portal-ui .sidebar-nav .nav-link.active i {
+    color: #ffffff !important;
+}
+
+body.hr-portal-ui .sidebar-user {
+    background: rgba(0, 0, 0, 0.24) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
+    padding: 14px 16px;
+}
+
+body.hr-portal-ui .sidebar-user-name {
+    color: #ffffff !important;
+}
+
+body.hr-portal-ui .sidebar-logout-btn {
+    color: rgba(255, 255, 255, 0.72) !important;
+}
+
+body.hr-portal-ui .sidebar-logout-btn:hover {
+    color: #ff6b6b !important;
+}
+
+/* ---------- Main Content Offset for Floating Sidebar ---------- */
+@media (min-width: 992px) {
+    body.hr-portal-ui .main-content {
+        margin-left: 274px !important;
+        width: calc(100% - 274px) !important;
+    }
+}
+
+/* ---------- Top Navbar ---------- */
+body.hr-portal-ui .top-navbar {
+    background: transparent !important;
+    border-bottom: none !important;
+    box-shadow: none !important;
+    padding: 18px 24px 10px !important;
+    height: auto !important;
+}
+
+body.hr-portal-ui .top-navbar .page-title {
+    color: #0f172a !important;
+    font-weight: 700;
+    font-size: 1.15rem;
+}
+
+body.hr-portal-ui .sidebar-toggle {
+    background: var(--hr-glass-bg) !important;
+    border: 1px solid var(--hr-glass-border) !important;
+    color: #0f172a !important;
+    border-radius: 12px;
+    width: 40px;
+    height: 40px;
+}
+
+.hr-topbar-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    border-radius: 999px;
+    padding: 0 18px;
+    height: 42px;
+    width: 390px;
+    max-width: 100%;
+    box-shadow: 0 4px 18px rgba(15, 60, 35, 0.06);
+    transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.hr-topbar-search:focus-within {
+    border-color: rgba(22, 184, 75, 0.45);
+    box-shadow: 0 6px 22px rgba(22, 184, 75, 0.14);
+}
+
+.hr-topbar-search i {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.hr-topbar-search input {
+    border: none;
+    outline: none;
+    background: transparent;
+    width: 100%;
+    font-size: 13.5px;
+    color: #0f172a;
+}
+
+.hr-topbar-search input::placeholder {
+    color: #7b8ba1;
+}
+
+body.hr-portal-ui .theme-toggle,
+body.hr-portal-ui .notification-bell {
+    background: rgba(255, 255, 255, 0.80) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    color: #334155 !important;
+    width: 40px;
+    height: 40px;
+    border-radius: 50% !important;
+    box-shadow: 0 4px 14px rgba(15, 60, 35, 0.06);
+}
+
+body.hr-portal-ui .user-dropdown-toggle {
+    background: rgba(255, 255, 255, 0.82) !important;
+    border: 1px solid rgba(255, 255, 255, 0.95) !important;
+    color: #0f172a !important;
+    border-radius: 999px !important;
+    padding: 4px 12px 4px 5px !important;
+    box-shadow: 0 4px 14px rgba(15, 60, 35, 0.06);
+}
+
+body.hr-portal-ui .content-area {
+    padding: 8px 24px 28px !important;
+}
+
+/* ---------- Hero Banner with Robot Mascot ---------- */
+.hr-hero-banner {
+    position: relative;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #062a16 0%, #0d4b29 52%, #197442 100%);
+    padding: 28px 32px;
+    color: #ffffff;
+    box-shadow: 0 18px 40px rgba(6, 42, 22, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    overflow: visible;
+    min-height: 228px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.hr-hero-bg-wrap {
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hr-hero-bg-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 75% 40%, rgba(56, 242, 120, 0.24) 0%, transparent 52%),
+        radial-gradient(circle at 12% 85%, rgba(16, 185, 129, 0.22) 0%, transparent 45%);
+    pointer-events: none;
+}
+
+.hr-hero-bg-photo {
+    position: absolute;
+    right: 18%;
+    top: 0;
+    height: 100%;
+    width: 55%;
+    object-fit: cover;
+    opacity: 0.14;
+    mix-blend-mode: luminosity;
+    pointer-events: none;
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.9) 45%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.9) 45%, transparent 100%);
+}
+
+.hr-hero-left {
+    position: relative;
+    z-index: 2;
+    max-width: 480px;
+}
+
+.hr-greeting-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #f0fdf4;
+    margin-bottom: 14px;
+}
+
+.hr-greeting-pill .hr-pill-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(39, 232, 120, 0.25);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+}
+
+.hr-hero-title {
+    font-size: 2.05rem;
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    margin-bottom: 10px;
+    color: #ffffff;
+}
+
+.hr-hero-title .hr-brand-accent {
+    display: block;
+    color: #38f278;
+    font-size: 2.3rem;
+}
+
+.hr-hero-subtitle {
+    font-size: 13.5px;
+    color: rgba(255, 255, 255, 0.84);
+    margin-bottom: 18px;
+    line-height: 1.5;
+}
+
+.hr-explore-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(90deg, #15b84b 0%, #27e576 100%);
+    color: #ffffff !important;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 8px 10px 8px 18px;
+    border-radius: 999px;
+    text-decoration: none;
+    box-shadow: 0 8px 22px rgba(22, 184, 75, 0.40);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.hr-explore-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(39, 229, 118, 0.48);
+}
+
+.hr-explore-btn .hr-btn-arrow {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #0e7c36;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.hr-hero-robot-area {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    padding-right: 16px;
+}
+
+.hr-robot-box {
+    width: 260px;
+    padding-right: 45px; /* Leave ~40px free space on right for waving hand/arcs */
+    cursor: pointer;
+    margin-top: -14px;
+    margin-bottom: -24px;
+}
+
+.hr-robot-speech-bubble {
+    background: rgba(255, 255, 255, 0.94);
+    color: #0f172a;
+    padding: 12px 16px;
+    border-radius: 18px 18px 18px 4px;
+    box-shadow: 0 12px 28px rgba(4, 30, 16, 0.22);
+    font-size: 12.5px;
+    line-height: 1.4;
+    max-width: 175px;
+    position: relative;
+    margin-left: -14px;
+    margin-top: -54px;
+    border: 1px solid rgba(255, 255, 255, 0.95);
+}
+
+.hr-robot-speech-bubble strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #062b17;
+    margin-bottom: 2px;
+}
+
+/* ---------- 4 Frosted Stat Cards ---------- */
+.hr-stat-card {
+    position: relative;
+    background: var(--hr-glass-bg);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--hr-glass-border);
+    border-radius: 18px;
+    padding: 18px 18px 22px;
+    box-shadow: 0 10px 26px rgba(15, 60, 35, 0.06);
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    height: 100%;
+}
+
+.hr-stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px rgba(15, 60, 35, 0.10);
+}
+
+.hr-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 2;
+}
+
+.hr-stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+
+.hr-stat-icon.green  { background: rgba(22, 184, 75, 0.14); color: #16a34a; }
+.hr-stat-icon.teal   { background: rgba(20, 184, 166, 0.14); color: #0d9488; }
+.hr-stat-icon.amber  { background: rgba(245, 158, 11, 0.15); color: #d97706; }
+.hr-stat-icon.purple { background: rgba(139, 92, 246, 0.14); color: #7c3aed; }
+
+.hr-trend-pill {
+    background: rgba(22, 184, 75, 0.12);
+    color: #15803d;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 999px;
+}
+
+.hr-stat-value {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.1;
+    margin-bottom: 4px;
+    position: relative;
+    z-index: 2;
+}
+
+.hr-stat-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #475569;
+    position: relative;
+    z-index: 2;
+}
+
+.hr-stat-wave {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 44px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ---------- Frosted Glass Cards (Events, Table, Quick Actions) ---------- */
+.hr-glass-card {
+    background: var(--hr-glass-bg);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--hr-glass-border);
+    border-radius: 20px;
+    box-shadow: 0 10px 28px rgba(15, 60, 35, 0.06);
+    overflow: hidden;
+}
+
+.hr-glass-card-header {
+    padding: 16px 20px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(15, 70, 40, 0.06);
+}
+
+.hr-glass-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.hr-title-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: rgba(22, 184, 75, 0.14);
+    color: #16a34a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.hr-view-link {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #15803d;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.hr-view-link:hover {
+    color: #0f5f2c;
+    text-decoration: underline;
+}
+
+/* Upcoming Events List */
+.hr-event-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    margin-bottom: 10px;
+    text-decoration: none;
+    transition: all 0.18s ease;
+}
+
+.hr-event-item:last-child {
+    margin-bottom: 0;
+}
+
+.hr-event-item:hover {
+    background: #ffffff;
+    transform: translateX(3px);
+}
+
+.hr-event-date {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-weight: 800;
+    line-height: 1.05;
+}
+
+.hr-event-date.d-green  { background: rgba(22, 184, 75, 0.14); color: #15803d; }
+.hr-event-date.d-blue   { background: rgba(59, 130, 246, 0.14); color: #2563eb; }
+.hr-event-date.d-purple { background: rgba(139, 92, 246, 0.14); color: #7c3aed; }
+
+.hr-event-date span.mon { font-size: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
+.hr-event-date span.day { font-size: 16px; }
+
+.hr-event-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.hr-event-name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hr-event-time {
+    font-size: 11.5px;
+    color: #64748b;
+}
+
+.hr-event-arrow {
+    color: #64748b;
+    font-size: 14px;
+}
+
+/* Recent Employees Table */
+.hr-table {
+    margin-bottom: 0 !important;
+    --bs-table-bg: transparent;
+}
+
+.hr-table thead th {
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.6px;
+    color: #64748b !important;
+    text-transform: uppercase;
+    border-bottom: 1px solid rgba(15, 70, 40, 0.08) !important;
+    padding: 12px 16px !important;
+    background: transparent !important;
+}
+
+.hr-table tbody td {
+    padding: 12px 16px !important;
+    border-bottom: 1px solid rgba(15, 70, 40, 0.06) !important;
+    color: #334155 !important;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.hr-table tbody tr:last-child td {
+    border-bottom: none !important;
+}
+
+.hr-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.hr-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.hr-status-pill.active  { background: rgba(22, 184, 75, 0.14); color: #15803d; }
+.hr-status-pill.pending { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+.hr-status-pill.suspended { background: rgba(239, 68, 68, 0.14); color: #b91c1c; }
+
+.hr-status-pill .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Quick Actions 2x2 Grid */
+.hr-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    padding: 16px;
+}
+
+.hr-quick-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 18px 10px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    text-decoration: none;
+    color: #0f172a;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 14px rgba(15, 60, 35, 0.04);
+}
+
+.hr-quick-tile:hover {
+    background: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(22, 184, 75, 0.14);
+    color: #0f5f2c;
+}
+
+.hr-quick-tile i {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.hr-quick-tile span {
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+/* Bottom Right Promo Card */
+.hr-promo-card {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    min-height: 175px;
+    background: linear-gradient(145deg, #062b17 0%, #0d4b29 60%, #156d3d 100%);
+    color: #ffffff;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 12px 28px rgba(6, 42, 22, 0.16);
+}
+
+.hr-promo-card img.hr-promo-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.38;
+    pointer-events: none;
+}
+
+.hr-promo-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(6, 42, 22, 0.20) 0%, rgba(4, 28, 15, 0.88) 100%);
+    pointer-events: none;
+}
+
+.hr-promo-content {
+    position: relative;
+    z-index: 2;
+}
+
+.hr-promo-logo {
+    height: 28px;
+    width: auto;
+    object-fit: contain;
+}
+
+.hr-promo-title {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 10px;
+}
+
+.hr-promo-dots {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.hr-promo-dots span {
+    height: 4px;
+    width: 6px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.35);
+}
+
+.hr-promo-dots span.active {
+    width: 22px;
+    background: #38f278;
+}
+
+/* ---------- HR Portal Subpage Compatibility (Tables, Cards, Forms) ---------- */
+body.hr-portal-ui .card {
+    background: var(--hr-glass-bg) !important;
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--hr-glass-border) !important;
+    border-radius: 18px !important;
+    box-shadow: 0 8px 24px rgba(15, 60, 35, 0.05);
+    color: #0f172a;
+}
+
+body.hr-portal-ui .card-header {
+    background: transparent !important;
+    border-bottom: 1px solid rgba(15, 70, 40, 0.08) !important;
+    color: #0f172a !important;
+    font-weight: 700;
+}
+
+body.hr-portal-ui .table {
+    color: #334155 !important;
+    --bs-table-bg: transparent;
+}
+
+body.hr-portal-ui .table thead th {
+    color: #64748b !important;
+    border-color: rgba(15, 70, 40, 0.08) !important;
+}
+
+body.hr-portal-ui .table tbody td {
+    border-color: rgba(15, 70, 40, 0.06) !important;
+    color: #334155 !important;
+}
+
+body.hr-portal-ui .stat-card {
+    background: var(--hr-glass-bg) !important;
+    border: 1px solid var(--hr-glass-border) !important;
+    color: #0f172a !important;
+}
+
+body.hr-portal-ui .stat-card-value {
+    color: #0f172a !important;
+}
+
+body.hr-portal-ui .stat-card-label {
+    color: #475569 !important;
+}
+
+body.hr-portal-ui .form-control,
+body.hr-portal-ui .form-select {
+    background-color: rgba(255, 255, 255, 0.90) !important;
+    border-color: rgba(15, 70, 40, 0.16) !important;
+    color: #0f172a !important;
+}
+
+body.hr-portal-ui .dropdown-menu:not(.dropdown-menu-dark) {
+    background: rgba(255, 255, 255, 0.96) !important;
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(15, 70, 40, 0.10) !important;
+    color: #0f172a !important;
+    box-shadow: 0 12px 32px rgba(15, 60, 35, 0.14);
+}
+
+body.hr-portal-ui .dropdown-menu:not(.dropdown-menu-dark) .dropdown-item {
+    color: #0f172a !important;
+}
+
+body.hr-portal-ui .dropdown-menu:not(.dropdown-menu-dark) .dropdown-item:hover {
+    background: rgba(22, 184, 75, 0.10) !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 991.98px) {
+    body.hr-portal-ui .sidebar {
+        top: 0;
+        left: 0;
+        bottom: 0;
+        height: 100vh !important;
+        margin: 0;
+        border-radius: 0 24px 24px 0 !important;
+    }
+
+    .hr-hero-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 24px 22px;
+    }
+
+    .hr-hero-robot-area {
+        width: 100%;
+        justify-content: center;
+        padding-right: 0;
+        margin-top: 8px;
+    }
+
+    .hr-robot-speech-bubble {
+        margin-top: -40px;
+    }
+}

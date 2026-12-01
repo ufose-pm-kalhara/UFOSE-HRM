@@ -164,26 +164,30 @@ class FinancialStatementController extends Controller
             $code = $this->defaultAccountCode($inputs['category']);
         }
 
-        $id = $db->insert('financial_statement_items', [
-            'statement_id'   => $stmtId,
-            'statement_type' => $inputs['statement_type'],
-            'category'       => $inputs['category'],
-            'account_code'   => mb_substr($code, 0, 20),
-            'name'           => trim($inputs['name']),
-            'amount'         => abs((float) $inputs['amount']),
-            'item_date'      => $inputs['item_date'],
-            'is_outflow'     => !empty($inputs['is_outflow']) ? 1 : 0,
-            'notes'          => trim((string) ($inputs['notes'] ?? '')),
-            'created_by'     => Session::get('user_id'),
-        ]);
+        try {
+            $id = $db->insert('financial_statement_items', [
+                'statement_id'   => $stmtId,
+                'statement_type' => $inputs['statement_type'],
+                'category'       => $inputs['category'],
+                'account_code'   => mb_substr($code, 0, 20),
+                'name'           => trim($inputs['name']),
+                'amount'         => abs((float) $inputs['amount']),
+                'item_date'      => $inputs['item_date'],
+                'is_outflow'     => !empty($inputs['is_outflow']) ? 1 : 0,
+                'notes'          => trim((string) ($inputs['notes'] ?? '')),
+                'created_by'     => Session::get('user_id'),
+            ]);
 
-        AuditService::log(Session::get('user_id'), 'financial_statement_item.created', 'financial_statement_items', $id, [
-            'statement_type' => $inputs['statement_type'],
-            'category'       => $inputs['category'],
-            'name'           => $inputs['name'],
-        ]);
+            AuditService::log(Session::get('user_id'), 'financial_statement_item.created', 'financial_statement_items', $id, [
+                'statement_type' => $inputs['statement_type'],
+                'category'       => $inputs['category'],
+                'name'           => $inputs['name'],
+            ]);
 
-        $this->withSuccess('Statement line item added successfully.');
+            $this->withSuccess('Statement line item added successfully.');
+        } catch (\Throwable $e) {
+            $this->withError('Failed to save line item: ' . $e->getMessage());
+        }
         $this->redirect($this->buildRedirectUrl($inputs));
     }
 
@@ -506,44 +510,48 @@ class FinancialStatementController extends Controller
 
     private function ensureSchema(Database $db): void
     {
-        $db->getConnection()->exec("
-            CREATE TABLE IF NOT EXISTS `financial_statements` (
-              `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-              `title` VARCHAR(191) NOT NULL,
-              `period_from` DATE NOT NULL,
-              `period_to` DATE NOT NULL,
-              `as_of_date` DATE NOT NULL,
-              `opening_cash` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
-              `tax_rate` DECIMAL(5,2) NOT NULL DEFAULT 0.00,
-              `currency` VARCHAR(10) NOT NULL DEFAULT 'Rs',
-              `notes` TEXT NULL,
-              `created_by` INT UNSIGNED NULL,
-              `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-              `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-              INDEX `idx_fs_dates` (`period_from`, `period_to`, `as_of_date`)
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-        ");
+        if (empty($db->fetchAll("SHOW TABLES LIKE 'financial_statements'"))) {
+            $db->getConnection()->exec("
+                CREATE TABLE IF NOT EXISTS `financial_statements` (
+                  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                  `title` VARCHAR(191) NOT NULL,
+                  `period_from` DATE NOT NULL,
+                  `period_to` DATE NOT NULL,
+                  `as_of_date` DATE NOT NULL,
+                  `opening_cash` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+                  `tax_rate` DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+                  `currency` VARCHAR(10) NOT NULL DEFAULT 'Rs',
+                  `notes` TEXT NULL,
+                  `created_by` INT UNSIGNED NULL,
+                  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                  INDEX `idx_fs_dates` (`period_from`, `period_to`, `as_of_date`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+            ");
+        }
 
-        $db->getConnection()->exec("
-            CREATE TABLE IF NOT EXISTS `financial_statement_items` (
-              `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-              `statement_id` INT UNSIGNED NULL,
-              `statement_type` ENUM('pnl','balance_sheet','cash_flow') NOT NULL,
-              `category` VARCHAR(64) NOT NULL,
-              `account_code` VARCHAR(20) NULL,
-              `name` VARCHAR(191) NOT NULL,
-              `amount` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
-              `item_date` DATE NOT NULL,
-              `is_outflow` TINYINT(1) NOT NULL DEFAULT 0,
-              `notes` TEXT NULL,
-              `created_by` INT UNSIGNED NULL,
-              `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-              `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-              INDEX `idx_fsi_stmt` (`statement_id`, `statement_type`),
-              INDEX `idx_fsi_date` (`item_date`),
-              CONSTRAINT `fk_fsi_statement` FOREIGN KEY (`statement_id`) REFERENCES `financial_statements`(`id`) ON DELETE CASCADE
-            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-        ");
+        if (empty($db->fetchAll("SHOW TABLES LIKE 'financial_statement_items'"))) {
+            $db->getConnection()->exec("
+                CREATE TABLE IF NOT EXISTS `financial_statement_items` (
+                  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                  `statement_id` INT UNSIGNED NULL,
+                  `statement_type` ENUM('pnl','balance_sheet','cash_flow') NOT NULL,
+                  `category` VARCHAR(64) NOT NULL,
+                  `account_code` VARCHAR(20) NULL,
+                  `name` VARCHAR(191) NOT NULL,
+                  `amount` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+                  `item_date` DATE NOT NULL,
+                  `is_outflow` TINYINT(1) NOT NULL DEFAULT 0,
+                  `notes` TEXT NULL,
+                  `created_by` INT UNSIGNED NULL,
+                  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                  INDEX `idx_fsi_stmt` (`statement_id`, `statement_type`),
+                  INDEX `idx_fsi_date` (`item_date`),
+                  CONSTRAINT `fk_fsi_statement` FOREIGN KEY (`statement_id`) REFERENCES `financial_statements`(`id`) ON DELETE CASCADE
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+            ");
+        }
     }
 
     private function resolveContext(Database $db): array

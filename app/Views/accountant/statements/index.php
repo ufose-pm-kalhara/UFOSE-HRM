@@ -823,7 +823,7 @@ $exportQuery = http_build_query([
                                         <td class="text-end">
                                             <div class="d-flex gap-1 justify-content-end">
                                                 <button type="button" class="btn btn-sm btn-outline-success"
-                                                    onclick='openEditItemModal(<?= json_encode($ci, JSON_HEX_APOS | JSON_HEX_QUOT) ?>)'>
+                                                    onclick='openEditItemModal(<?= json_encode($ci, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>)'>
                                                     <i class="bi bi-pencil"></i>
                                                 </button>
                                                 <form action="<?= url('accountant/statements/items/' . (int) $ci['id'] . '/delete') ?>" method="POST" class="d-inline" onsubmit="return confirm('Delete this line item?');">
@@ -1032,6 +1032,14 @@ function syncDefaultCode() {
     }
 }
 
+function ensureStatementModalRoot(id) {
+    const el = document.getElementById(id);
+    if (el && el.parentElement !== document.body) {
+        document.body.appendChild(el);
+    }
+    return el;
+}
+
 function openAddItemModal(stmtType, cat) {
     const form = document.getElementById('stmtItemForm');
     form.action = <?= json_encode(url('accountant/statements/items/store')) ?>;
@@ -1044,7 +1052,10 @@ function openAddItemModal(stmtType, cat) {
     document.getElementById('itemOutflow').checked = false;
     document.getElementById('itemNotes').value = '';
     syncCategoryOptions(cat);
-    new bootstrap.Modal(document.getElementById('statementItemModal')).show();
+    const modalEl = ensureStatementModalRoot('statementItemModal');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
 }
 
 function openEditItemModal(ci) {
@@ -1060,10 +1071,15 @@ function openEditItemModal(ci) {
     document.getElementById('itemDate').value = ci.item_date || <?= json_encode($ctx['as_of']) ?>;
     document.getElementById('itemOutflow').checked = Number(ci.is_outflow) === 1;
     document.getElementById('itemNotes').value = ci.notes || '';
-    new bootstrap.Modal(document.getElementById('statementItemModal')).show();
+    const modalEl = ensureStatementModalRoot('statementItemModal');
+    if (modalEl && typeof bootstrap !== 'undefined') {
+        bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    }
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+    ensureStatementModalRoot('createStatementModal');
+    ensureStatementModalRoot('statementItemModal');
     syncCategoryOptions('current_asset');
 
     if (typeof Chart === 'undefined') return;

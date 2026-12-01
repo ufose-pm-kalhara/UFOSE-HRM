@@ -182,6 +182,14 @@ $router->group(['prefix' => '/accountant', 'middleware' => ['auth', 'csrf', 'rol
     $router->post('/statements/{id}/delete', 'FinancialStatementController@deleteStatement');
     $router->get('/statements/export-xlsx', 'FinancialStatementController@exportXLSX');
     $router->get('/statements/export-pdf', 'FinancialStatementController@exportPDF');
+
+    // Client Invoices
+    $router->get('/invoices', 'ClientInvoiceController@index');
+    $router->post('/invoices/store', 'ClientInvoiceController@store');
+    $router->get('/invoices/{id}/preview', 'ClientInvoiceController@preview');
+    $router->get('/invoices/{id}/pdf', 'ClientInvoiceController@downloadPdf');
+    $router->post('/invoices/{id}/update', 'ClientInvoiceController@update');
+    $router->post('/invoices/{id}/delete', 'ClientInvoiceController@delete');
 });
 
 // ========================================

@@ -1,0 +1,47 @@
+-- Client Invoices Module (Exact UFOSE Software Invoice Generator & PDF Export)
+CREATE TABLE IF NOT EXISTS `client_invoices` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `project_id` INT UNSIGNED NULL,
+  `invoice_number` VARCHAR(64) NOT NULL,
+  `copy_label` VARCHAR(60) NOT NULL DEFAULT 'Client''s Copy',
+  `invoice_date` DATE NOT NULL,
+  `place_of_supply` VARCHAR(120) NOT NULL DEFAULT 'Western Province',
+  `due_date_text` VARCHAR(120) NOT NULL DEFAULT 'Immediate on Receipt',
+  `customer_details` TEXT NOT NULL,
+  `reference_text` VARCHAR(255) NOT NULL,
+  `currency_code` VARCHAR(10) NOT NULL DEFAULT 'LKR',
+  `total_symbol` VARCHAR(16) NOT NULL DEFAULT 'රු.',
+  `tax_rate` DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+  `taxable_amount` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  `tax_amount` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  `total_amount_due` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  `amount_in_words` VARCHAR(500) NOT NULL,
+  `company_name` VARCHAR(150) NOT NULL DEFAULT 'UFOSE SOFTWARE',
+  `company_address` TEXT NOT NULL,
+  `bank_account_name` VARCHAR(150) NOT NULL DEFAULT 'J.S.T Jayasinghe',
+  `bank_name` VARCHAR(150) NOT NULL DEFAULT 'Hatton National Bank',
+  `bank_branch` VARCHAR(150) NOT NULL DEFAULT 'Veyangoda',
+  `bank_account_number` VARCHAR(100) NOT NULL DEFAULT '214020011780',
+  `qr_payload` VARCHAR(500) NULL,
+  `created_by` INT UNSIGNED NULL,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX `idx_ci_project` (`project_id`),
+  INDEX `idx_ci_number` (`invoice_number`),
+  INDEX `idx_ci_date` (`invoice_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `client_invoice_items` (
+  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  `invoice_id` INT UNSIGNED NOT NULL,
+  `sort_order` INT UNSIGNED NOT NULL DEFAULT 1,
+  `description` TEXT NOT NULL,
+  `project_value` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  `paid_amount` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  `value_display_mode` ENUM('simple','paid_deduction','paid_breakdown') NOT NULL DEFAULT 'simple',
+  `milestone_label` VARCHAR(32) NULL,
+  `amount_due` DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX `idx_cii_invoice` (`invoice_id`),
+  CONSTRAINT `fk_cii_invoice` FOREIGN KEY (`invoice_id`) REFERENCES `client_invoices`(`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

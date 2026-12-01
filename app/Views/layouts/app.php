@@ -262,6 +262,13 @@
                             <span>Financial Statements</span>
                         </a>
                     </div>
+                    <div class="nav-item">
+                        <a href="<?= url('accountant/invoices') ?>"
+                            class="nav-link <?= $currentPage === 'invoices' ? 'active' : '' ?>">
+                            <i class="bi bi-receipt"></i>
+                            <span>Client Invoices</span>
+                        </a>
+                    </div>
 
                     <div class="nav-section-label">My Work</div>
                     <div class="nav-item">

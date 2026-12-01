@@ -189,6 +189,9 @@ function showMobilePushBanner(n) {
     }
 
     stack.appendChild(card);
+    if (window.UfoseThemeSound) {
+        window.UfoseThemeSound.play('notification');
+    }
     setTimeout(() => { card.style.opacity = '0'; card.style.transition = 'opacity 0.25s'; setTimeout(() => card.remove(), 260); }, 6500);
 }
 

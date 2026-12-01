@@ -7,11 +7,14 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Core\Database;
+use App\Core\Session;
 use App\Models\User;
 use App\Services\AuditService;
 
 class AdminController extends Controller
 {
+    private const FOZZY_VAULT_DEFAULT_HASH = '$2y$10$HBh4kpa0m4ptowkB32YFq.SDRaZHE5Os.QQJ/Cc/uvxoVknxOj2Za';
+
     private User $userModel;
 
     public function __construct()
@@ -896,5 +899,306 @@ class AdminController extends Controller
 
         $this->withSuccess('User updated successfully.');
         $this->redirect(url('admin/users'));
+    }
+
+    // ========================================
+    // CONFIDENTIAL FOZZY CHAT LOGS (PASSWORD-PROTECTED)
+    // ========================================
+
+    /**
+     * Confidential Fozzy Chat Review Tab
+     */
+    public function fozzyLogs(): void
+    {
+        $db = Database::getInstance();
+        $this->ensureFozzyAndThemeSchema($db);
+
+        $isUnlocked = Session::get('fozzy_logs_unlocked') === true;
+        $chatUsers = [];
+        $threadMessages = [];
+        $selectedUserKey = trim((string) $this->input('user', ''));
+        $selectedUser = null;
+        $stats = [
+            'total' => 0,
+            'unique_users' => 0,
+            'errors' => 0,
+            'today' => 0,
+        ];
+        $search = trim((string) $this->input('q', ''));
+        $statusFilter = trim((string) $this->input('status', ''));
+
+        if ($isUnlocked) {
+            $stats['total']        = (int) $db->fetchColumn("SELECT COUNT(*) FROM fozzy_chat_logs");
+            $stats['unique_users'] = (int) $db->fetchColumn("SELECT COUNT(DISTINCT COALESCE(CAST(user_id AS CHAR), CONCAT('name:', user_name))) FROM fozzy_chat_logs");
+            $stats['errors']       = (int) $db->fetchColumn("SELECT COUNT(*) FROM fozzy_chat_logs WHERE is_error = 1");
+            $stats['today']        = (int) $db->fetchColumn("SELECT COUNT(*) FROM fozzy_chat_logs WHERE DATE(created_at) = CURDATE()");
+
+            $where = [];
+            $params = [];
+            if ($search !== '') {
+                $where[] = "(fcl.user_name LIKE ? OR fcl.user_message LIKE ? OR fcl.bot_reply LIKE ?)";
+                $like = "%{$search}%";
+                $params[] = $like;
+                $params[] = $like;
+                $params[] = $like;
+            }
+            if ($statusFilter === 'ok') {
+                $where[] = "fcl.is_error = 0";
+            } elseif ($statusFilter === 'error') {
+                $where[] = "fcl.is_error = 1";
+            }
+            $whereSql = !empty($where) ? ('WHERE ' . implode(' AND ', $where)) : '';
+
+            $chatUsers = $db->fetchAll(
+                "SELECT
+                    agg.user_key,
+                    latest.user_id,
+                    latest.user_name,
+                    latest.user_role,
+                    u.avatar_path,
+                    u.position,
+                    agg.msg_count,
+                    agg.error_count,
+                    latest.user_message AS last_message,
+                    latest.bot_reply AS last_reply,
+                    latest.is_error AS last_is_error,
+                    agg.last_at,
+                    agg.last_id
+                FROM (
+                    SELECT
+                        COALESCE(CAST(fcl.user_id AS CHAR), CONCAT('name:', fcl.user_name)) AS user_key,
+                        COUNT(*) AS msg_count,
+                        SUM(CASE WHEN fcl.is_error = 1 THEN 1 ELSE 0 END) AS error_count,
+                        MAX(fcl.created_at) AS last_at,
+                        MAX(fcl.id) AS last_id
+                    FROM fozzy_chat_logs fcl
+                    {$whereSql}
+                    GROUP BY COALESCE(CAST(fcl.user_id AS CHAR), CONCAT('name:', fcl.user_name))
+                ) agg
+                INNER JOIN fozzy_chat_logs latest ON latest.id = agg.last_id
+                LEFT JOIN users u ON latest.user_id = u.id
+                ORDER BY agg.last_at DESC, agg.last_id DESC",
+                $params
+            );
+
+            if (!empty($chatUsers)) {
+                foreach ($chatUsers as $cu) {
+                    if ($selectedUserKey !== '' && (string) $cu['user_key'] === $selectedUserKey) {
+                        $selectedUser = $cu;
+                        break;
+                    }
+                }
+                if ($selectedUser === null) {
+                    $selectedUser = $chatUsers[0];
+                    $selectedUserKey = (string) $selectedUser['user_key'];
+                }
+
+                $threadWhere = ["COALESCE(CAST(user_id AS CHAR), CONCAT('name:', user_name)) = ?"];
+                $threadParams = [$selectedUserKey];
+                if ($statusFilter === 'ok') {
+                    $threadWhere[] = "is_error = 0";
+                } elseif ($statusFilter === 'error') {
+                    $threadWhere[] = "is_error = 1";
+                }
+                if ($search !== '') {
+                    $threadWhere[] = "(user_name LIKE ? OR user_message LIKE ? OR bot_reply LIKE ?)";
+                    $like = "%{$search}%";
+                    $threadParams[] = $like;
+                    $threadParams[] = $like;
+                    $threadParams[] = $like;
+                }
+
+                $threadMessages = $db->fetchAll(
+                    "SELECT * FROM fozzy_chat_logs WHERE " . implode(' AND ', $threadWhere) . " ORDER BY created_at ASC, id ASC",
+                    $threadParams
+                );
+            }
+        }
+
+        $layout = 'app';
+        $title = 'Fozzy Chat Vault';
+        $page = 'fozzy';
+
+        $this->view('admin.fozzy.index', compact(
+            'layout',
+            'title',
+            'page',
+            'isUnlocked',
+            'chatUsers',
+            'threadMessages',
+            'selectedUserKey',
+            'selectedUser',
+            'stats',
+            'search',
+            'statusFilter'
+        ));
+    }
+
+    /**
+     * Verify hashed confidential vault password to unlock Fozzy transcripts
+     */
+    public function unlockFozzyLogs(): void
+    {
+        $db = Database::getInstance();
+        $this->ensureFozzyAndThemeSchema($db);
+
+        $entered = (string) $this->input('vault_password', '');
+        $hashRow = $db->fetch("SELECT setting_value FROM system_settings WHERE setting_key = 'fozzy_logs_password_hash'");
+        $storedHash = trim((string) ($hashRow['setting_value'] ?? '')) ?: self::FOZZY_VAULT_DEFAULT_HASH;
+
+        if ($entered !== '' && password_verify($entered, $storedHash)) {
+            Session::set('fozzy_logs_unlocked', true);
+            Session::set('fozzy_logs_unlocked_at', time());
+            AuditService::log($this->auth()['id'] ?? null, 'fozzy_logs.unlocked', 'fozzy_chat_logs');
+            $this->withSuccess('Confidential Fozzy conversation logs unlocked.');
+        } else {
+            AuditService::log($this->auth()['id'] ?? null, 'fozzy_logs.unlock_failed', 'fozzy_chat_logs');
+            $this->withError('Incorrect confidential password. Access denied.');
+        }
+
+        $this->redirect(url('admin/fozzy'));
+    }
+
+    /**
+     * Re-lock Confidential Fozzy Chat Vault
+     */
+    public function lockFozzyLogs(): void
+    {
+        Session::remove('fozzy_logs_unlocked');
+        Session::remove('fozzy_logs_unlocked_at');
+        $this->withSuccess('Fozzy chat vault locked.');
+        $this->redirect(url('admin/fozzy'));
+    }
+
+    /**
+     * Export Fozzy chat transcripts CSV (requires unlocked session)
+     */
+    public function exportFozzyLogsCSV(): void
+    {
+        if (Session::get('fozzy_logs_unlocked') !== true) {
+            $this->withError('Confidential password required to export Fozzy logs.');
+            $this->redirect(url('admin/fozzy'));
+            return;
+        }
+
+        $db = Database::getInstance();
+        $this->ensureFozzyAndThemeSchema($db);
+        $rows = $db->fetchAll("SELECT id, user_id, user_name, user_role, user_message, bot_reply, model_used, is_error, created_at FROM fozzy_chat_logs ORDER BY created_at DESC, id DESC");
+
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="fozzy_chat_logs_' . date('Y-m-d_His') . '.csv"');
+        $out = fopen('php://output', 'w');
+        fwrite($out, "\xEF\xBB\xBF");
+        fputcsv($out, ['ID', 'Timestamp', 'User ID', 'User Name', 'Role', 'User Message', 'Fozzy Reply', 'Model', 'Status']);
+        foreach ($rows as $r) {
+            fputcsv($out, [
+                $r['id'],
+                $r['created_at'],
+                $r['user_id'],
+                $r['user_name'],
+                $r['user_role'],
+                $r['user_message'],
+                $r['bot_reply'],
+                $r['model_used'] ?: '-',
+                $r['is_error'] ? 'Fallback/Error' : 'Success',
+            ]);
+        }
+        fclose($out);
+        exit;
+    }
+
+    // ========================================
+    // SYSTEM THEME & FESTIVE AUDIO/SNOW CONTROLS
+    // ========================================
+
+    /**
+     * Render Admin Theme Configuration Tab (Christmas Snow & System Sound Effects)
+     */
+    public function themeSettings(): void
+    {
+        $db = Database::getInstance();
+        $this->ensureFozzyAndThemeSchema($db);
+
+        $rows = $db->fetchAll("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN ('theme_christmas_snow', 'theme_sound_effects')");
+        $theme = [
+            'theme_christmas_snow'  => '0',
+            'theme_sound_effects' => '0',
+        ];
+        foreach ($rows as $r) {
+            $theme[$r['setting_key']] = (string) $r['setting_value'];
+        }
+
+        $layout = 'app';
+        $title = 'System Theme & Effects';
+        $page = 'theme';
+
+        $this->view('admin.theme', compact('layout', 'title', 'page', 'theme'));
+    }
+
+    /**
+     * Save System-Wide Christmas Snowfall & Sound Effects Toggles
+     */
+    public function updateThemeSettings(): void
+    {
+        $db = Database::getInstance();
+        $this->ensureFozzyAndThemeSchema($db);
+
+        $snowEnabled  = !empty($this->input('theme_christmas_snow')) ? '1' : '0';
+        $soundEnabled = !empty($this->input('theme_sound_effects')) ? '1' : '0';
+
+        $this->upsertSystemSetting($db, 'theme_christmas_snow', $snowEnabled, 'System-wide falling snow animation toggle for Christmas');
+        $this->upsertSystemSetting($db, 'theme_sound_effects', $soundEnabled, 'System-wide festive Christmas & UI sound effects toggle');
+
+        AuditService::log($this->auth()['id'] ?? null, 'theme.updated', 'system_settings', null, [
+            'theme_christmas_snow' => $snowEnabled,
+            'theme_sound_effects' => $soundEnabled,
+        ]);
+
+        $this->withSuccess('Theme and festive effects updated across the entire system.');
+        $this->redirect(url('admin/theme'));
+    }
+
+    /**
+     * Idempotently ensure fozzy_chat_logs & hashed password / theme settings exist
+     */
+    private function ensureFozzyAndThemeSchema(Database $db): void
+    {
+        if (empty($db->fetchAll("SHOW TABLES LIKE 'fozzy_chat_logs'"))) {
+            $db->getConnection()->exec("
+                CREATE TABLE IF NOT EXISTS `fozzy_chat_logs` (
+                  `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                  `user_id` INT UNSIGNED NULL,
+                  `user_name` VARCHAR(120) NOT NULL,
+                  `user_role` VARCHAR(40) NOT NULL DEFAULT 'employee',
+                  `user_message` TEXT NOT NULL,
+                  `bot_reply` TEXT NOT NULL,
+                  `model_used` VARCHAR(80) NULL,
+                  `is_error` TINYINT(1) NOT NULL DEFAULT 0,
+                  `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                  INDEX `idx_fcl_user` (`user_id`),
+                  INDEX `idx_fcl_created` (`created_at`),
+                  INDEX `idx_fcl_error` (`is_error`)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+            ");
+        }
+
+        $existingHash = $db->fetch("SELECT id FROM system_settings WHERE setting_key = 'fozzy_logs_password_hash'");
+        if (!$existingHash) {
+            $this->upsertSystemSetting($db, 'fozzy_logs_password_hash', self::FOZZY_VAULT_DEFAULT_HASH, 'Bcrypt password hash guarding confidential Fozzy chat transcripts');
+        }
+    }
+
+    private function upsertSystemSetting(Database $db, string $key, string $value, ?string $description = null): void
+    {
+        $existing = $db->fetch("SELECT id FROM system_settings WHERE setting_key = ?", [$key]);
+        if ($existing) {
+            $db->update('system_settings', ['setting_value' => $value], ['id' => $existing['id']]);
+        } else {
+            $db->insert('system_settings', [
+                'setting_key'   => $key,
+                'setting_value' => $value,
+                'description'   => $description,
+            ]);
+        }
     }
 }

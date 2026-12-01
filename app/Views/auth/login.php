@@ -126,3 +126,4 @@
   });
 })();
 </script>
+<?php include dirname(__DIR__) . '/partials/theme_effects.php'; ?>

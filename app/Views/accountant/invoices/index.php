@@ -156,38 +156,43 @@ $seedItems = !empty($editingItems) ? $editingItems : [[
                 <table class="table table-sm align-middle mb-0" id="invoiceItemsTable">
                     <thead class="table-light">
                         <tr>
-                            <th style="width: 38px;" class="ps-3">#</th>
+                            <th style="width: 36px;" class="ps-3">#</th>
                             <th>Item Description</th>
-                            <th style="width: 140px;">Project Value</th>
-                            <th style="width: 130px;">Paid Amount</th>
-                            <th style="width: 170px;">Value Format</th>
-                            <th style="width: 95px;">Milestone %</th>
-                            <th style="width: 145px;">Amount Due</th>
-                            <th style="width: 44px;"></th>
+                            <th style="width: 130px;">Project Value</th>
+                            <th style="width: 125px;">Paid Amount</th>
+                            <th style="width: 120px;" class="text-end">Balance</th>
+                            <th style="width: 165px;">Value Format</th>
+                            <th style="width: 90px;">Milestone %</th>
+                            <th style="width: 135px;">Amount Due</th>
+                            <th style="width: 40px;"></th>
                         </tr>
                     </thead>
                     <tbody id="invoiceItemsBody">
                         <?php foreach ($seedItems as $idx => $it): ?>
+                            <?php $seedBal = max(0.0, (float) $it['project_value'] - (float) $it['paid_amount']); ?>
                             <tr class="inv-item-row">
                                 <td class="ps-3 fw-bold text-muted row-num"><?= $idx + 1 ?></td>
                                 <td>
                                     <textarea name="item_description[]" rows="2" class="form-control form-control-sm" placeholder="e.g. Social Media Management Package Fee" required><?= e($it['description']) ?></textarea>
                                 </td>
                                 <td>
-                                    <input type="number" step="0.01" min="0" name="item_project_value[]" class="form-control form-control-sm inv-pv" value="<?= e((string) $it['project_value']) ?>" oninput="recalcRowFromMilestone(this)">
+                                    <input type="number" step="0.01" min="0" name="item_project_value[]" class="form-control form-control-sm inv-pv" value="<?= e((string) $it['project_value']) ?>" oninput="clearDueManual(this); recalcRowValues(this)">
                                 </td>
                                 <td>
-                                    <input type="number" step="0.01" min="0" name="item_paid_amount[]" class="form-control form-control-sm inv-paid" value="<?= e((string) $it['paid_amount']) ?>">
+                                    <input type="number" step="0.01" min="0" name="item_paid_amount[]" class="form-control form-control-sm inv-paid" value="<?= e((string) $it['paid_amount']) ?>" oninput="clearDueManual(this); recalcRowValues(this)">
+                                </td>
+                                <td class="text-end font-monospace fw-bold text-primary inv-bal">
+                                    <?= number_format($seedBal, 2) ?>
                                 </td>
                                 <td>
-                                    <select name="item_value_mode[]" class="form-select form-select-sm inv-mode">
+                                    <select name="item_value_mode[]" class="form-select form-select-sm inv-mode" onchange="clearDueManual(this); recalcRowValues(this)">
                                         <option value="simple" <?= $it['value_display_mode'] === 'simple' ? 'selected' : '' ?>>Simple Value</option>
                                         <option value="paid_deduction" <?= $it['value_display_mode'] === 'paid_deduction' ? 'selected' : '' ?>>- Paid (Red)</option>
                                         <option value="paid_breakdown" <?= $it['value_display_mode'] === 'paid_breakdown' ? 'selected' : '' ?>>Paid + Balance (Blue)</option>
                                     </select>
                                 </td>
                                 <td>
-                                    <input type="text" name="item_milestone[]" class="form-control form-control-sm inv-mile" value="<?= e((string) $it['milestone_label']) ?>" placeholder="30%" oninput="recalcRowFromMilestone(this)">
+                                    <input type="text" name="item_milestone[]" class="form-control form-control-sm inv-mile" value="<?= e((string) $it['milestone_label']) ?>" placeholder="30%" oninput="clearDueManual(this); recalcRowValues(this)">
                                 </td>
                                 <td>
                                     <input type="number" step="0.01" min="0" name="item_amount_due[]" class="form-control form-control-sm font-monospace fw-bold inv-due" value="<?= e((string) $it['amount_due']) ?>" oninput="markDueManual(this); recalcInvoiceTotals();">
@@ -232,6 +237,9 @@ $seedItems = !empty($editingItems) ? $editingItems : [[
             <!-- Live Totals Preview Pill -->
             <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
                 <div class="d-flex gap-4 flex-wrap fs-sm">
+                    <span>Project Value: <strong class="font-monospace" id="dispTotalPv">0.00</strong></span>
+                    <span>Paid: <strong class="font-monospace text-danger" id="dispTotalPaid">0.00</strong></span>
+                    <span>Remaining Balance: <strong class="font-monospace text-primary" id="dispTotalBal">0.00</strong></span>
                     <span>Taxable Amount: <strong class="font-monospace" id="dispTaxable">0.00</strong></span>
                     <span>VAT / Tax: <strong class="font-monospace" id="dispTaxAmt">0.00</strong></span>
                 </div>
@@ -396,7 +404,8 @@ function onInvoiceProjectChange() {
         if (pvEl) pvEl.value = budget.toFixed(2);
         if (paidEl) paidEl.value = paid.toFixed(2);
         if (modeEl && paid > 0) modeEl.value = 'paid_deduction';
-        recalcRowFromMilestone(pvEl);
+        clearDueManual(pvEl);
+        recalcRowValues(pvEl);
     }
 
     hint.textContent = 'Auto-filled Budget: ' + budget.toLocaleString('en-US', {minimumFractionDigits:2}) + ' | Paid in Ledger: ' + paid.toLocaleString('en-US', {minimumFractionDigits:2});
@@ -413,21 +422,22 @@ function addInvoiceRow() {
     tr.innerHTML = `
         <td class="ps-3 fw-bold text-muted row-num">${count}</td>
         <td><textarea name="item_description[]" rows="2" class="form-control form-control-sm" placeholder="Item description..." required></textarea></td>
-        <td><input type="number" step="0.01" min="0" name="item_project_value[]" class="form-control form-control-sm inv-pv" value="${firstPv}" oninput="recalcRowFromMilestone(this)"></td>
-        <td><input type="number" step="0.01" min="0" name="item_paid_amount[]" class="form-control form-control-sm inv-paid" value="0.00"></td>
+        <td><input type="number" step="0.01" min="0" name="item_project_value[]" class="form-control form-control-sm inv-pv" value="${firstPv}" oninput="clearDueManual(this); recalcRowValues(this)"></td>
+        <td><input type="number" step="0.01" min="0" name="item_paid_amount[]" class="form-control form-control-sm inv-paid" value="0.00" oninput="clearDueManual(this); recalcRowValues(this)"></td>
+        <td class="text-end font-monospace fw-bold text-primary inv-bal">0.00</td>
         <td>
-            <select name="item_value_mode[]" class="form-select form-select-sm inv-mode">
+            <select name="item_value_mode[]" class="form-select form-select-sm inv-mode" onchange="clearDueManual(this); recalcRowValues(this)">
                 <option value="simple">Simple Value</option>
                 <option value="paid_deduction">- Paid (Red)</option>
                 <option value="paid_breakdown">Paid + Balance (Blue)</option>
             </select>
         </td>
-        <td><input type="text" name="item_milestone[]" class="form-control form-control-sm inv-mile" value="100%" placeholder="30%" oninput="recalcRowFromMilestone(this)"></td>
+        <td><input type="text" name="item_milestone[]" class="form-control form-control-sm inv-mile" value="100%" placeholder="30%" oninput="clearDueManual(this); recalcRowValues(this)"></td>
         <td><input type="number" step="0.01" min="0" name="item_amount_due[]" class="form-control form-control-sm font-monospace fw-bold inv-due" value="0.00" oninput="markDueManual(this); recalcInvoiceTotals();"></td>
         <td class="text-center"><button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeInvoiceRow(this)" title="Remove row"><i class="bi bi-x-circle fs-5"></i></button></td>
     `;
     tbody.appendChild(tr);
-    recalcRowFromMilestone(tr.querySelector('.inv-pv'));
+    recalcRowValues(tr.querySelector('.inv-pv'));
 }
 
 function removeInvoiceRow(btn) {
@@ -442,21 +452,38 @@ function markDueManual(input) {
     input.dataset.manual = '1';
 }
 
-function recalcRowFromMilestone(el) {
-    const row = el.closest('.inv-item-row');
+function clearDueManual(el) {
+    const row = el ? el.closest('.inv-item-row') : null;
+    const dueEl = row ? row.querySelector('.inv-due') : null;
+    if (dueEl) dueEl.dataset.manual = '';
+}
+
+function recalcRowValues(el) {
+    const row = el ? el.closest('.inv-item-row') : null;
     if (!row) return;
+
+    const pv = Math.max(0, parseFloat(row.querySelector('.inv-pv')?.value || '0') || 0);
+    const paid = Math.max(0, parseFloat(row.querySelector('.inv-paid')?.value || '0') || 0);
+    const balance = Math.max(0, pv - paid);
+
+    const balEl = row.querySelector('.inv-bal');
+    if (balEl) {
+        balEl.textContent = balance.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+
     const dueEl = row.querySelector('.inv-due');
-    if (dueEl && dueEl.dataset.manual === '1') {
-        recalcInvoiceTotals();
-        return;
+    if (dueEl && dueEl.dataset.manual !== '1') {
+        const mStr = (row.querySelector('.inv-mile')?.value || '').trim();
+        const pctMatch = mStr.match(/(\d+(?:\.\d+)?)/);
+        const pct = pctMatch ? parseFloat(pctMatch[1]) : 100;
+
+        if (pct === 100 || mStr === '') {
+            dueEl.value = balance.toFixed(2);
+        } else {
+            dueEl.value = ((pv * pct) / 100).toFixed(2);
+        }
     }
-    const pv = parseFloat(row.querySelector('.inv-pv')?.value || '0') || 0;
-    const mStr = (row.querySelector('.inv-mile')?.value || '').trim();
-    const pctMatch = mStr.match(/(\d+(?:\.\d+)?)/);
-    if (pv > 0 && pctMatch) {
-        const pct = parseFloat(pctMatch[1]);
-        dueEl.value = ((pv * pct) / 100).toFixed(2);
-    }
+
     recalcInvoiceTotals();
 }
 
@@ -502,18 +529,38 @@ function amountToWordsClient(amt, currency) {
 }
 
 function recalcInvoiceTotals() {
+    let totalPv = 0;
+    let totalPaid = 0;
+    let totalBal = 0;
     let taxable = 0;
-    document.querySelectorAll('#invoiceItemsBody .inv-due').forEach(el => {
-        taxable += parseFloat(el.value || '0') || 0;
+
+    document.querySelectorAll('#invoiceItemsBody .inv-item-row').forEach(row => {
+        const pv = Math.max(0, parseFloat(row.querySelector('.inv-pv')?.value || '0') || 0);
+        const paid = Math.max(0, parseFloat(row.querySelector('.inv-paid')?.value || '0') || 0);
+        const bal = Math.max(0, pv - paid);
+        const due = Math.max(0, parseFloat(row.querySelector('.inv-due')?.value || '0') || 0);
+
+        const balEl = row.querySelector('.inv-bal');
+        if (balEl) balEl.textContent = bal.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+        totalPv += pv;
+        totalPaid += paid;
+        totalBal += bal;
+        taxable += due;
     });
+
     const taxRate = parseFloat(document.getElementById('invTaxRate')?.value || '0') || 0;
     const taxAmt = (taxable * taxRate) / 100;
     const total = taxable + taxAmt;
     const currency = document.getElementById('invCurrencyCode')?.value || 'LKR';
 
-    document.getElementById('dispTaxable').textContent = currency + ' ' + taxable.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-    document.getElementById('dispTaxAmt').textContent = currency + ' ' + taxAmt.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
-    document.getElementById('dispTotalDue').textContent = currency + ' ' + total.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    const fmt = n => currency + ' ' + n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+    document.getElementById('dispTotalPv').textContent = fmt(totalPv);
+    document.getElementById('dispTotalPaid').textContent = fmt(totalPaid);
+    document.getElementById('dispTotalBal').textContent = fmt(totalBal);
+    document.getElementById('dispTaxable').textContent = fmt(taxable);
+    document.getElementById('dispTaxAmt').textContent = fmt(taxAmt);
+    document.getElementById('dispTotalDue').textContent = fmt(total);
 
     const wordsInput = document.getElementById('invAmountWords');
     if (wordsInput && !wordsInput.dataset.manual) {

@@ -2,50 +2,166 @@
 .ufose-inv-paper {
     background: #ffffff;
     color: #000000;
-    max-width: 820px;
+    max-width: 860px;
     margin: 0 auto;
-    padding: 40px 44px;
+    padding: 36px 42px;
     border-radius: 6px;
     box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
     font-family: "Times New Roman", Times, Georgia, serif;
+    font-size: 16px;
+    line-height: 1.42;
 }
-.ufose-inv-box {
+.ufose-inv-frame {
+    border: 1.4px solid #000000;
     width: 100%;
-    border-collapse: collapse;
-    border: 1.5px solid #000000;
-}
-.ufose-inv-box td, .ufose-inv-box th {
-    border: 1px solid #000000;
-    padding: 7px 10px;
-    vertical-align: top;
+    box-sizing: border-box;
     color: #000000;
-    font-size: 14px;
-    line-height: 1.38;
+}
+.ufose-inv-topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 8px 12px;
+    border-bottom: 1px solid #000000;
 }
 .ufose-inv-title {
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 28px;
+    font-size: 31px;
     font-weight: 800;
     letter-spacing: 0.4px;
     color: #000000;
+    line-height: 1.05;
 }
-.ufose-inv-company {
+.ufose-inv-copy {
+    font-style: italic;
+    font-size: 17px;
+    color: #4b5563;
+}
+.ufose-inv-metagrid {
+    display: grid;
+    grid-template-columns: 42.9% 27.5% 29.6%;
+    border-bottom: 1px solid #000000;
+}
+.ufose-inv-companybox {
+    padding: 10px 12px;
+    border-right: 1px solid #000000;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+.ufose-inv-companytext {
     font-family: Arial, Helvetica, sans-serif;
-    font-size: 11.5px;
-    line-height: 1.42;
+    font-size: 13px;
+    line-height: 1.44;
+    color: #111827;
+}
+.ufose-inv-metacell {
+    padding: 8px 11px;
+    font-size: 15.5px;
+    line-height: 1.38;
+}
+.ufose-inv-metacell-top {
+    border-bottom: 1px solid #000000;
+    min-height: 76px;
+}
+.ufose-inv-metacell-bot {
+    min-height: 72px;
+}
+.ufose-inv-metamid {
+    border-right: 1px solid #000000;
+}
+.ufose-inv-custgrid {
+    display: grid;
+    grid-template-columns: 42.9% 57.1%;
+    border-bottom: 1px solid #000000;
+}
+.ufose-inv-custbox {
+    padding: 8px 12px;
+    min-height: 82px;
+    font-size: 15.5px;
+    border-right: 1px solid #000000;
+}
+.ufose-inv-refbox {
+    padding: 8px 12px;
+    font-size: 15.5px;
+}
+.ufose-inv-itemhead,
+.ufose-inv-itemrow,
+.ufose-inv-spacer {
+    display: grid;
+    grid-template-columns: 6.6% 36.3% 22.0% 14.3% 20.8%;
+}
+.ufose-inv-itemhead {
+    border-bottom: 1px solid #000000;
+    font-weight: bold;
+    font-size: 15.5px;
+}
+.ufose-inv-itemhead > div,
+.ufose-inv-itemrow > div,
+.ufose-inv-spacer > div {
+    padding: 8px 10px;
+    border-right: 1px solid #000000;
+    font-size: 15.5px;
+}
+.ufose-inv-itemhead > div:last-child,
+.ufose-inv-itemrow > div:last-child,
+.ufose-inv-spacer > div:last-child {
+    border-right: none;
+}
+.ufose-inv-itemrow > div {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+.ufose-inv-spacer > div {
+    height: 46px;
+    padding: 0;
+}
+.ufose-inv-itemswrap {
+    border-bottom: 1px solid #000000;
+}
+.ufose-inv-sumrow {
+    display: grid;
+    grid-template-columns: 42.9% 36.3% 20.8%;
+    border-bottom: 1px solid #000000;
+    font-weight: bold;
+    font-size: 15.5px;
+}
+.ufose-inv-sumrow > div {
+    padding: 6px 10px;
+}
+.ufose-inv-wordsrow {
+    padding: 8px 10px 14px;
+    border-bottom: 1px solid #000000;
+    font-size: 15.5px;
+}
+.ufose-inv-bottom {
+    display: grid;
+    grid-template-columns: 70.3% 29.7%;
+}
+.ufose-inv-bankarea {
+    padding: 14px 16px;
+    border-right: 1px solid #000000;
+    font-size: 15.5px;
+    line-height: 1.5;
+}
+.ufose-inv-stamparea {
+    padding: 8px 12px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
 }
 .ufose-inv-footer {
     text-align: center;
     font-style: italic;
-    font-size: 12px;
+    font-size: 14px;
     color: #111827;
-    margin-top: 14px;
+    margin-top: 16px;
 }
-.ufose-qr-wrap svg {
-    width: 104px !important;
-    height: 104px !important;
-    display: block;
-    margin: 0 auto;
+@media (max-width: 767.98px) {
+    .ufose-inv-paper { padding: 14px; }
+    .ufose-inv-metagrid, .ufose-inv-custgrid, .ufose-inv-bottom { grid-template-columns: 1fr; }
+    .ufose-inv-companybox, .ufose-inv-metamid, .ufose-inv-custbox, .ufose-inv-bankarea { border-right: none; border-bottom: 1px solid #000000; }
 }
 @media print {
     .sidebar, .top-navbar, .no-print-inv-bar { display: none !important; }
@@ -84,172 +200,129 @@
     </div>
 </div>
 
-<!-- Exact Paper Preview -->
+<!-- Exact Paper Preview Matching PDF 1:1 -->
 <div class="ufose-inv-paper fade-in">
-    <table class="ufose-inv-box">
+    <div class="ufose-inv-frame">
         <!-- Row 1: INVOICE | Client's Copy -->
-        <tr>
-            <td colspan="5" style="padding: 8px 12px;">
-                <div class="d-flex justify-content-between align-items-end">
-                    <span class="ufose-inv-title">INVOICE</span>
-                    <span style="font-style: italic; font-size: 14px; color: #4b5563;"><?= e($invoice['copy_label']) ?></span>
-                </div>
-            </td>
-        </tr>
+        <div class="ufose-inv-topbar">
+            <span class="ufose-inv-title">INVOICE</span>
+            <span class="ufose-inv-copy"><?= e($invoice['copy_label']) ?></span>
+        </div>
 
         <!-- Row 2: Company Block + Metadata Grid -->
-        <tr>
-            <td colspan="2" rowspan="2" style="width: 44%; padding: 10px;">
-                <div class="d-flex align-items-start gap-2">
-                    <img src="<?= asset('img/ufose logo.png') ?>" alt="Ufose Software" style="width: 96px; height: auto; flex-shrink: 0;">
-                    <div class="ufose-inv-company">
-                        <div class="fw-bold"><?= e($invoice['company_name']) ?></div>
-                        <div><?= nl2br(e($invoice['company_address'])) ?></div>
-                    </div>
+        <div class="ufose-inv-metagrid">
+            <div class="ufose-inv-companybox">
+                <img src="<?= asset('img/ufose logo.png') ?>" alt="Ufose Software" style="width: 96px; height: auto; flex-shrink: 0;">
+                <div class="ufose-inv-companytext">
+                    <div style="font-weight: 700;"><?= e($invoice['company_name']) ?></div>
+                    <div><?= nl2br(e($invoice['company_address'])) ?></div>
                 </div>
-            </td>
-            <td style="width: 27%;">
-                <div class="fw-bold">Invoice #:</div>
-                <div class="fw-bold mt-1"><?= e($invoice['invoice_number']) ?></div>
-            </td>
-            <td colspan="2" style="width: 29%;">
-                <div class="fw-bold">Invoice Date:</div>
-                <div class="fw-bold mt-1"><?= strtoupper(date('d M Y', strtotime($invoice['invoice_date']))) ?></div>
-            </td>
-        </tr>
-        <tr>
-            <td>
-                <div class="fw-bold">Place of Supply:</div>
-                <div class="mt-1"><?= e($invoice['place_of_supply']) ?></div>
-            </td>
-            <td colspan="2">
-                <div class="fw-bold">Due Date:</div>
-                <div class="mt-1"><?= e($invoice['due_date_text']) ?></div>
-            </td>
-        </tr>
+            </div>
+            <div class="ufose-inv-metamid">
+                <div class="ufose-inv-metacell ufose-inv-metacell-top">
+                    <div style="font-weight: 700;">Invoice #:</div>
+                    <div style="font-weight: 700; margin-top: 3px;"><?= e($invoice['invoice_number']) ?></div>
+                </div>
+                <div class="ufose-inv-metacell ufose-inv-metacell-bot">
+                    <div style="font-weight: 700;">Place of Supply:</div>
+                    <div style="margin-top: 3px;"><?= e($invoice['place_of_supply']) ?></div>
+                </div>
+            </div>
+            <div>
+                <div class="ufose-inv-metacell ufose-inv-metacell-top">
+                    <div style="font-weight: 700;">Invoice Date:</div>
+                    <div style="font-weight: 700; margin-top: 4px;"><?= strtoupper(date('d M Y', strtotime($invoice['invoice_date']))) ?></div>
+                </div>
+                <div class="ufose-inv-metacell ufose-inv-metacell-bot">
+                    <div style="font-weight: 700;">Due Date:</div>
+                    <div style="margin-top: 3px;"><?= e($invoice['due_date_text']) ?></div>
+                </div>
+            </div>
+        </div>
 
         <!-- Row 3: Customer Details + Reference -->
-        <tr>
-            <td colspan="2" style="height: 68px;">
-                <div class="fw-bold">Customer Details:</div>
-                <div><?= nl2br(e($invoice['customer_details'])) ?></div>
-            </td>
-            <td colspan="3">
+        <div class="ufose-inv-custgrid">
+            <div class="ufose-inv-custbox">
+                <div style="font-weight: 700;">Customer Details:</div>
+                <div style="margin-top: 2px;"><?= nl2br(e($invoice['customer_details'])) ?></div>
+            </div>
+            <div class="ufose-inv-refbox">
                 Reference : <?= e($invoice['reference_text']) ?>
-            </td>
-        </tr>
+            </div>
+        </div>
 
-        <!-- Row 4: Items Header -->
-        <tr>
-            <th style="width: 6%;">#</th>
-            <th style="width: 38%;">Item Description</th>
-            <th style="width: 20%;">Total Project<br>Value (<?= e($invoice['currency_code']) ?>)</th>
-            <th style="width: 15%;">Milestone %</th>
-            <th style="width: 21%;">Amount Due<br>(<?= e($invoice['currency_code']) ?>)</th>
-        </tr>
-
-        <!-- Line Items -->
-        <?php foreach ($items as $idx => $it): ?>
-            <tr>
-                <td style="border-bottom: none; padding-top: 10px;"><?= $idx + 1 ?></td>
-                <td style="border-bottom: none; padding-top: 10px; font-weight: bold;">
-                    <?= nl2br(e($it['description'])) ?>
-                </td>
-                <td style="border-bottom: none; padding-top: 10px;">
-                    <?php if ($it['value_display_mode'] === 'paid_deduction'): ?>
-                        <div><?= number_format((float) $it['project_value'], 2) ?> -</div>
-                        <div style="color: #dc2626;"><?= number_format((float) $it['paid_amount'], 2) ?> (paid)</div>
-                    <?php elseif ($it['value_display_mode'] === 'paid_breakdown'): ?>
-                        <div><?= number_format((float) $it['project_value'], 2) ?></div>
-                        <div style="color: #1d4ed8; font-weight: bold; margin-top: 4px;"><?= number_format((float) $it['paid_amount'], 2) ?></div>
-                        <div style="color: #1d4ed8; font-weight: bold;"><?= number_format(max(0.0, (float) $it['project_value'] - (float) $it['paid_amount']), 2) ?></div>
-                    <?php else: ?>
-                        <div><?= number_format((float) $it['project_value'], 2) ?></div>
-                    <?php endif; ?>
-                </td>
-                <td style="border-bottom: none; padding-top: 10px;"><?= e($it['milestone_label'] ?: '—') ?></td>
-                <td style="border-bottom: none; padding-top: 10px; font-weight: bold; vertical-align: bottom; padding-bottom: 14px;">
-                    <?= (float) $it['amount_due'] > 0 ? number_format((float) $it['amount_due'], 2) : '' ?>
-                </td>
-            </tr>
-        <?php endforeach; ?>
-        <!-- Airy Spacer Row Matching Original Layout -->
-        <tr style="height: 34px;">
-            <td style="border-top: none;"></td>
-            <td style="border-top: none;"></td>
-            <td style="border-top: none;"></td>
-            <td style="border-top: none;"></td>
-            <td style="border-top: none;"></td>
-        </tr>
-
-        <!-- Totals Summary -->
-        <tr>
-            <td colspan="2" style="border-right: none; font-weight: bold;">Total Items / Qty : <?= count($items) ?></td>
-            <td colspan="2" style="border-left: none; border-right: none; text-align: right; font-weight: bold;">Taxable Amount</td>
-            <td style="border-left: none; text-align: right; font-weight: bold;"><?= number_format((float) $invoice['taxable_amount'], 2) ?></td>
-        </tr>
-        <tr>
-            <td colspan="4" style="border-right: none; text-align: right; font-weight: bold;">
-                Tax (VAT <?= rtrim(rtrim(number_format((float) $invoice['tax_rate'], 2), '0'), '.') ?>%)
-            </td>
-            <td style="border-left: none; text-align: right; font-weight: bold;"><?= number_format((float) $invoice['tax_amount'], 2) ?></td>
-        </tr>
-        <tr>
-            <td colspan="5" style="padding: 8px 10px 14px;">
-                <div class="d-flex justify-content-end align-items-baseline gap-4 fw-bold" style="font-size: 15px;">
-                    <span>Total Amount Due</span>
-                    <span><?= e($invoice['total_symbol']) ?> <?= number_format((float) $invoice['total_amount_due'], 2) ?></span>
-                </div>
-                <div class="text-end mt-2" style="font-size: 14px;">
-                    <span class="fw-bold">Total amount (in words):</span><?= e($invoice['amount_in_words']) ?>
-                </div>
-            </td>
-        </tr>
-
-        <!-- Bottom: Bank Details + QR + Circular Stamp -->
-        <tr>
-            <td colspan="3" style="padding: 10px 12px; border-right: 1px solid #000;">
-                <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+        <!-- Row 4: Items Header & Continuous Vertical Columns -->
+        <div class="ufose-inv-itemhead">
+            <div>#</div>
+            <div>Item Description</div>
+            <div>Total Project<br>Value (<?= e($invoice['currency_code']) ?>)</div>
+            <div>Milestone %</div>
+            <div style="text-align: right;">Amount Due<br>(<?= e($invoice['currency_code']) ?>)</div>
+        </div>
+        <div class="ufose-inv-itemswrap">
+            <?php foreach ($items as $idx => $it): ?>
+                <div class="ufose-inv-itemrow">
+                    <div><?= $idx + 1 ?></div>
+                    <div style="font-weight: 700;"><?= nl2br(e($it['description'])) ?></div>
                     <div>
-                        <div class="fw-bold mb-2">Bank Details for Remittance:</div>
-                        <div>Account Name: <strong><?= e($invoice['bank_account_name']) ?></strong></div>
-                        <div>Bank: <?= e($invoice['bank_name']) ?></div>
-                        <div>Branch: <?= e($invoice['bank_branch']) ?></div>
-                        <div class="fw-bold">Account Number : <?= e($invoice['bank_account_number']) ?></div>
+                        <?php if ($it['value_display_mode'] === 'paid_deduction'): ?>
+                            <div><?= number_format((float) $it['project_value'], 2) ?> -</div>
+                            <div style="color: #dc2626;"><?= number_format((float) $it['paid_amount'], 2) ?> (paid)</div>
+                        <?php elseif ($it['value_display_mode'] === 'paid_breakdown'): ?>
+                            <div><?= number_format((float) $it['project_value'], 2) ?></div>
+                            <div style="color: #1d4ed8; font-weight: 700; margin-top: 4px;"><?= number_format((float) $it['paid_amount'], 2) ?></div>
+                            <div style="color: #1d4ed8; font-weight: 700;"><?= number_format(max(0.0, (float) $it['project_value'] - (float) $it['paid_amount']), 2) ?></div>
+                        <?php else: ?>
+                            <div><?= number_format((float) $it['project_value'], 2) ?></div>
+                        <?php endif; ?>
                     </div>
-                    <div class="ufose-qr-wrap">
-                        <?= $qrSvg ?>
+                    <div><?= e($it['milestone_label'] ?: '—') ?></div>
+                    <div style="font-weight: 700; text-align: right;">
+                        <?= (float) $it['amount_due'] > 0 ? number_format((float) $it['amount_due'], 2) : '' ?>
                     </div>
                 </div>
-            </td>
-            <td colspan="2" style="text-align: center; padding: 6px 10px 12px; vertical-align: middle;">
-                <div style="font-size: 12px; color: #4b5563; text-align: right; margin-bottom: 4px;">For <?= e($invoice['company_name']) ?></div>
-                <!-- Official Circular Stamp SVG -->
-                <svg viewBox="0 0 140 140" width="112" height="112" aria-label="Official UFOSE Stamp">
-                    <defs>
-                        <path id="stampTopArc" d="M 24,70 A 46,46 0 1,1 116,70"/>
-                        <path id="stampBotArc" d="M 21,76 A 50,50 0 0,0 119,76"/>
-                    </defs>
-                    <circle cx="70" cy="70" r="64" fill="none" stroke="#1e40af" stroke-width="2.5"/>
-                    <circle cx="70" cy="70" r="60" fill="none" stroke="#1e40af" stroke-width="0.9"/>
-                    <circle cx="70" cy="70" r="39" fill="none" stroke="#1e40af" stroke-width="1.2"/>
-                    <text font-family="Arial, sans-serif" font-size="9.2" font-weight="800" fill="#1e3a8a" letter-spacing="1.6">
-                        <textPath href="#stampTopArc" startOffset="50%" text-anchor="middle">UFOSE SOFTWARE</textPath>
-                    </text>
-                    <text font-family="Arial, sans-serif" font-size="8.4" font-weight="800" fill="#1e3a8a" letter-spacing="1.2">
-                        <textPath href="#stampBotArc" startOffset="50%" text-anchor="middle">CONFIDENTIAL</textPath>
-                    </text>
-                    <circle cx="19" cy="60" r="2.2" fill="#64748b"/>
-                    <circle cx="24" cy="43" r="2.2" fill="#64748b"/>
-                    <circle cx="121" cy="60" r="2.2" fill="#64748b"/>
-                    <circle cx="116" cy="43" r="2.2" fill="#64748b"/>
-                    <circle cx="24" cy="98" r="2.2" fill="#64748b"/>
-                    <circle cx="116" cy="98" r="2.2" fill="#64748b"/>
-                    <image href="<?= asset('img/ufose logo.png') ?>" x="43" y="47" width="54" height="46" preserveAspectRatio="xMidYMid meet"/>
-                </svg>
-            </td>
-        </tr>
-    </table>
+            <?php endforeach; ?>
+            <div class="ufose-inv-spacer">
+                <div></div><div></div><div></div><div></div><div></div>
+            </div>
+        </div>
+
+        <!-- Row 5: Totals Summary -->
+        <div class="ufose-inv-sumrow">
+            <div>Total Items / Qty : <?= count($items) ?></div>
+            <div style="text-align: right;">Taxable Amount</div>
+            <div style="text-align: right;"><?= number_format((float) $invoice['taxable_amount'], 2) ?></div>
+        </div>
+        <div class="ufose-inv-sumrow">
+            <div></div>
+            <div style="text-align: right;">Tax (VAT <?= rtrim(rtrim(number_format((float) $invoice['tax_rate'], 2), '0'), '.') ?>%)</div>
+            <div style="text-align: right;"><?= number_format((float) $invoice['tax_amount'], 2) ?></div>
+        </div>
+        <div class="ufose-inv-wordsrow">
+            <div style="display: grid; grid-template-columns: 79.2% 20.8%; font-weight: 700; font-size: 16.5px; align-items: baseline;">
+                <span style="text-align: right; padding-right: 10px;">Total Amount Due</span>
+                <span style="text-align: right;"><?= e($invoice['total_symbol']) ?> <?= number_format((float) $invoice['total_amount_due'], 2) ?></span>
+            </div>
+            <div style="text-align: right; margin-top: 10px;">
+                <span style="font-weight: 700;">Total amount (in words):</span> <?= e($invoice['amount_in_words']) ?>
+            </div>
+        </div>
+
+        <!-- Row 6: Bank Details + Official Stamp (No QR Code) -->
+        <div class="ufose-inv-bottom">
+            <div class="ufose-inv-bankarea">
+                <div style="font-weight: 700; margin-bottom: 8px;">Bank Details for Remittance:</div>
+                <div>Account Name: <strong><?= e($invoice['bank_account_name']) ?></strong></div>
+                <div>Bank: <?= e($invoice['bank_name']) ?></div>
+                <div>Branch: <?= e($invoice['bank_branch']) ?></div>
+                <div style="font-weight: 700;">Account Number : <?= e($invoice['bank_account_number']) ?></div>
+            </div>
+            <div class="ufose-inv-stamparea">
+                <div style="font-size: 13.5px; color: #4b5563; margin-bottom: 4px;">For <?= e($invoice['company_name']) ?></div>
+                <img src="<?= asset('img/ufose_stamp_flat.png') ?>" alt="Official Stamp" style="width: 124px; height: 124px; object-fit: contain;">
+            </div>
+        </div>
+    </div>
 
     <div class="ufose-inv-footer">
         E-Invoice only auto Generated | www.ufosesoftware.com | Ufose Software Company – Finance Division

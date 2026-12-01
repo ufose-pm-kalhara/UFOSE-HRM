@@ -7,6 +7,7 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Core\Csrf;
+use App\Core\Database;
 
 class FozzyController extends Controller
 {
@@ -43,13 +44,17 @@ class FozzyController extends Controller
         }
         $message = mb_substr($message, 0, 500);
 
+        $user = $this->auth();
+        $userId = isset($user['id']) ? (int) $user['id'] : null;
+        $userName = trim((string) ($user['name'] ?? 'Friend'));
+        $userRole = function_exists('activeRole') ? activeRole() : (string) ($user['role'] ?? 'employee');
+
         $apiKey = trim((string) ($_ENV['GEMINI_API_KEY'] ?? getenv('GEMINI_API_KEY') ?: ''));
         if ($apiKey === '') {
-            $this->json(['success' => false, 'error' => "Shh... I'm still sleeping right now! 😴☕ Try again soon, superstar! ✨"], 500);
+            $errMsg = "Shh... I'm still sleeping right now! 😴☕ Try again soon, superstar! ✨";
+            $this->logChatExchange($userId, $userName, $userRole, $message, $errMsg, 'missing_api_key', true);
+            $this->json(['success' => false, 'error' => $errMsg], 500);
         }
-
-        $user = $this->auth();
-        $userName = trim((string) ($user['name'] ?? 'Friend'));
 
         $systemPrompt = "You are Fozzy, the cheerful, warm, motivating AI partner inside UFOSE HRM Portal. "
             . "You are chatting with {$userName}. "
@@ -98,13 +103,16 @@ class FozzyController extends Controller
 
         $result = $this->callGemini($apiKey, $requestBody);
         if (!$result['ok']) {
+            $fallback = $result['error'] ?? $this->pickPartnerFallback();
+            $this->logChatExchange($userId, $userName, $userRole, $message, $fallback, 'fallback', true);
             $this->json([
                 'success' => false,
-                'error'   => $result['error'] ?? $this->pickPartnerFallback(),
+                'error'   => $fallback,
             ], 502);
         }
 
         $reply = $this->enforceReplyConstraints($result['text']);
+        $this->logChatExchange($userId, $userName, $userRole, $message, $reply, (string) ($result['model'] ?? 'gemini'), false);
         $this->json([
             'success' => true,
             'reply'   => $reply,
@@ -164,7 +172,7 @@ class FozzyController extends Controller
                 }
                 $text = trim($text);
                 if ($text !== '') {
-                    return ['ok' => true, 'text' => $text];
+                    return ['ok' => true, 'text' => $text, 'model' => $model];
                 }
             }
 
@@ -254,5 +262,45 @@ class FozzyController extends Controller
         }
 
         return $clean;
+    }
+
+    /**
+     * Persist every Fozzy user prompt & reply for confidential Admin review/model tuning.
+     */
+    private function logChatExchange(?int $userId, string $userName, string $userRole, string $userMessage, string $botReply, ?string $modelUsed, bool $isError): void
+    {
+        try {
+            $db = Database::getInstance();
+            if (empty($db->fetchAll("SHOW TABLES LIKE 'fozzy_chat_logs'"))) {
+                $db->getConnection()->exec("
+                    CREATE TABLE IF NOT EXISTS `fozzy_chat_logs` (
+                      `id` INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                      `user_id` INT UNSIGNED NULL,
+                      `user_name` VARCHAR(120) NOT NULL,
+                      `user_role` VARCHAR(40) NOT NULL DEFAULT 'employee',
+                      `user_message` TEXT NOT NULL,
+                      `bot_reply` TEXT NOT NULL,
+                      `model_used` VARCHAR(80) NULL,
+                      `is_error` TINYINT(1) NOT NULL DEFAULT 0,
+                      `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                      INDEX `idx_fcl_user` (`user_id`),
+                      INDEX `idx_fcl_created` (`created_at`),
+                      INDEX `idx_fcl_error` (`is_error`)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+                ");
+            }
+
+            $db->insert('fozzy_chat_logs', [
+                'user_id'      => $userId,
+                'user_name'    => mb_substr($userName ?: 'Friend', 0, 120),
+                'user_role'    => mb_substr($userRole ?: 'employee', 0, 40),
+                'user_message' => $userMessage,
+                'bot_reply'    => $botReply,
+                'model_used'   => $modelUsed ? mb_substr($modelUsed, 0, 80) : null,
+                'is_error'     => $isError ? 1 : 0,
+            ]);
+        } catch (\Throwable $e) {
+            error_log('Fozzy chat logging error: ' . $e->getMessage());
+        }
     }
 }

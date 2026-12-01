@@ -238,13 +238,12 @@ class ClientInvoiceController extends Controller
         }
 
         $items = $db->fetchAll("SELECT * FROM client_invoice_items WHERE invoice_id = ? ORDER BY sort_order ASC, id ASC", [$id]);
-        $qrSvg = $this->buildQrSvg($this->buildQrContent($invoice));
 
         $layout = 'app';
         $title  = 'Invoice Preview — ' . $invoice['invoice_number'];
         $page   = 'invoices';
 
-        $this->view('accountant.invoices.preview', compact('layout', 'title', 'page', 'invoice', 'items', 'qrSvg'));
+        $this->view('accountant.invoices.preview', compact('layout', 'title', 'page', 'invoice', 'items'));
     }
 
     /**
@@ -280,8 +279,8 @@ class ClientInvoiceController extends Controller
         $pdf->SetCreator('UFOSE SOFTWARE Finance Division');
         $pdf->SetAuthor($inv['company_name'] ?: 'UFOSE SOFTWARE');
         $pdf->SetTitle('Invoice - ' . $inv['invoice_number']);
-        $pdf->SetMargins(18, 16, 18);
-        $pdf->SetAutoPageBreak(true, 16);
+        $pdf->SetMargins(14, 14, 14);
+        $pdf->SetAutoPageBreak(true, 14);
         $pdf->setPrintHeader(false);
         $pdf->setPrintFooter(false);
         $pdf->AddPage();
@@ -292,34 +291,34 @@ class ClientInvoiceController extends Controller
             $hasNirmala = $this->loadNirmalaFont($pdf);
         }
 
-        $x0 = 18.0;
-        $totalW = 174.0;
+        $x0 = 14.0;
+        $totalW = 182.0;
         $pdf->SetDrawColor(0, 0, 0);
         $pdf->SetLineWidth(0.32);
 
         // 1. TOP HEADER BAR: INVOICE | Client's Copy
-        $y = 18.0;
-        $headerH = 12.0;
+        $y = 14.0;
+        $headerH = 13.5;
         $pdf->Rect($x0, $y, $totalW, $headerH);
-        $pdf->SetXY($x0 + 2, $y + 1.5);
-        $pdf->SetFont('helvetica', 'B', 19);
+        $pdf->SetXY($x0 + 2.5, $y + 1.8);
+        $pdf->SetFont('helvetica', 'B', 22.5);
         $pdf->SetTextColor(0, 0, 0);
-        $pdf->Cell(100, 9, 'INVOICE', 0, 0, 'L');
+        $pdf->Cell(105, 10, 'INVOICE', 0, 0, 'L');
 
-        $pdf->SetXY($x0 + 105, $y + 3.5);
-        $pdf->SetFont('times', 'I', 11);
+        $pdf->SetXY($x0 + 110, $y + 4.2);
+        $pdf->SetFont('times', 'I', 12.5);
         $pdf->SetTextColor(75, 85, 99);
-        $pdf->Cell($totalW - 107, 6.5, (string) $inv['copy_label'], 0, 0, 'R');
+        $pdf->Cell($totalW - 112.5, 7, (string) $inv['copy_label'], 0, 0, 'R');
         $y += $headerH;
 
         // 2. COMPANY DETAILS + INVOICE METADATA GRID (3 columns, 2 metadata rows)
-        $col1W = 76.0;
-        $col2W = 47.0;
-        $col3W = 51.0;
+        $col1W = 78.0;
+        $col2W = 50.0;
+        $col3W = 54.0;
 
         $addrLines = array_filter(array_map('trim', explode("\n", str_replace("\r", '', (string) $inv['company_address']))));
         $addrCount = max(5, count($addrLines) + 1);
-        $metaH = max(36.0, 8.0 + ($addrCount * 4.0));
+        $metaH = max(40.0, 9.0 + ($addrCount * 4.5));
         $halfH = $metaH / 2.0;
 
         // Outer boxes for Section 2
@@ -332,311 +331,317 @@ class ClientInvoiceController extends Controller
         // Company Logo + Address inside Col 1
         $logoPath = dirname(__DIR__, 2) . '/assets/img/ufose_logo_flat.jpg';
         if (file_exists($logoPath)) {
-            $pdf->Image($logoPath, $x0 + 2.5, $y + 3.0, 24.5, 0, 'JPG');
+            $pdf->Image($logoPath, $x0 + 2.5, $y + 3.2, 25.0, 0, 'JPG');
         }
-        $pdf->SetXY($x0 + 29.0, $y + 2.8);
-        $pdf->SetFont('helvetica', 'B', 8.8);
+        $pdf->SetXY($x0 + 29.0, $y + 3.0);
+        $pdf->SetFont('helvetica', 'B', 9.8);
         $pdf->SetTextColor(17, 24, 39);
-        $pdf->MultiCell($col1W - 31.0, 4.0, (string) $inv['company_name'], 0, 'L');
+        $pdf->MultiCell($col1W - 31.0, 4.4, (string) $inv['company_name'], 0, 'L');
 
         $pdf->SetXY($x0 + 29.0, $pdf->GetY() + 0.5);
-        $pdf->SetFont('helvetica', '', 8.0);
+        $pdf->SetFont('helvetica', '', 9.2);
         $pdf->SetTextColor(31, 41, 55);
-        $pdf->MultiCell($col1W - 31.0, 3.8, implode("\n", $addrLines), 0, 'L');
+        $pdf->MultiCell($col1W - 31.0, 4.3, implode("\n", $addrLines), 0, 'L');
 
         // Metadata Cells
         $pdf->SetTextColor(0, 0, 0);
         // Invoice #
-        $pdf->SetXY($x0 + $col1W + 2.2, $y + 1.8);
-        $pdf->SetFont('times', 'B', 9.5);
-        $pdf->Cell($col2W - 4.4, 4.5, 'Invoice #:', 0, 1, 'L');
-        $pdf->SetX($x0 + $col1W + 2.2);
-        $pdf->MultiCell($col2W - 4.4, 4.3, (string) $inv['invoice_number'], 0, 'L');
+        $pdf->SetXY($x0 + $col1W + 2.5, $y + 2.0);
+        $pdf->SetFont('times', 'B', 11.0);
+        $pdf->Cell($col2W - 5.0, 5.0, 'Invoice #:', 0, 1, 'L');
+        $pdf->SetX($x0 + $col1W + 2.5);
+        $pdf->MultiCell($col2W - 5.0, 5.0, (string) $inv['invoice_number'], 0, 'L');
 
         // Invoice Date
-        $pdf->SetXY($x0 + $col1W + $col2W + 2.2, $y + 1.8);
-        $pdf->SetFont('times', 'B', 9.5);
-        $pdf->Cell($col3W - 4.4, 4.5, 'Invoice Date:', 0, 1, 'L');
-        $pdf->SetX($x0 + $col1W + $col2W + 2.2);
-        $pdf->SetFont('times', 'B', 10.0);
-        $pdf->Cell($col3W - 4.4, 5.5, strtoupper(date('d M Y', strtotime((string) $inv['invoice_date']))), 0, 1, 'L');
+        $pdf->SetXY($x0 + $col1W + $col2W + 2.5, $y + 2.0);
+        $pdf->SetFont('times', 'B', 11.0);
+        $pdf->Cell($col3W - 5.0, 5.0, 'Invoice Date:', 0, 1, 'L');
+        $pdf->SetX($x0 + $col1W + $col2W + 2.5);
+        $pdf->SetFont('times', 'B', 11.2);
+        $pdf->Cell($col3W - 5.0, 6.0, strtoupper(date('d M Y', strtotime((string) $inv['invoice_date']))), 0, 1, 'L');
 
         // Place of Supply
-        $pdf->SetXY($x0 + $col1W + 2.2, $y + $halfH + 1.8);
-        $pdf->SetFont('times', 'B', 9.5);
-        $pdf->Cell($col2W - 4.4, 4.5, 'Place of Supply:', 0, 1, 'L');
-        $pdf->SetX($x0 + $col1W + 2.2);
-        $pdf->SetFont('times', '', 9.5);
-        $pdf->MultiCell($col2W - 4.4, 4.5, (string) $inv['place_of_supply'], 0, 'L');
+        $pdf->SetXY($x0 + $col1W + 2.5, $y + $halfH + 2.0);
+        $pdf->SetFont('times', 'B', 11.0);
+        $pdf->Cell($col2W - 5.0, 5.0, 'Place of Supply:', 0, 1, 'L');
+        $pdf->SetX($x0 + $col1W + 2.5);
+        $pdf->SetFont('times', '', 11.0);
+        $pdf->MultiCell($col2W - 5.0, 5.0, (string) $inv['place_of_supply'], 0, 'L');
 
         // Due Date
-        $pdf->SetXY($x0 + $col1W + $col2W + 2.2, $y + $halfH + 1.8);
-        $pdf->SetFont('times', 'B', 9.5);
-        $pdf->Cell($col3W - 4.4, 4.5, 'Due Date:', 0, 1, 'L');
-        $pdf->SetX($x0 + $col1W + $col2W + 2.2);
-        $pdf->SetFont('times', '', 9.5);
-        $pdf->MultiCell($col3W - 4.4, 4.5, (string) $inv['due_date_text'], 0, 'L');
+        $pdf->SetXY($x0 + $col1W + $col2W + 2.5, $y + $halfH + 2.0);
+        $pdf->SetFont('times', 'B', 11.0);
+        $pdf->Cell($col3W - 5.0, 5.0, 'Due Date:', 0, 1, 'L');
+        $pdf->SetX($x0 + $col1W + $col2W + 2.5);
+        $pdf->SetFont('times', '', 11.0);
+        $pdf->MultiCell($col3W - 5.0, 5.0, (string) $inv['due_date_text'], 0, 'L');
 
         $y += $metaH;
 
         // 3. CUSTOMER DETAILS + PROJECT REFERENCE
-        $pdf->SetFont('times', '', 9.5);
-        $custLines = max(1, $pdf->getNumLines((string) $inv['customer_details'], $col1W - 4.4));
-        $refLines  = max(1, $pdf->getNumLines('Reference : ' . (string) $inv['reference_text'], ($col2W + $col3W) - 4.4));
-        $custH = max(21.0, 9.0 + max($custLines, $refLines) * 4.5);
+        $pdf->SetFont('times', '', 11.0);
+        $custLines = max(1, $pdf->getNumLines((string) $inv['customer_details'], $col1W - 5.0));
+        $refLines  = max(1, $pdf->getNumLines('Reference : ' . (string) $inv['reference_text'], ($col2W + $col3W) - 5.0));
+        $custH = max(23.0, 9.5 + max($custLines, $refLines) * 5.0);
 
         $pdf->Rect($x0, $y, $col1W, $custH);
         $pdf->Rect($x0 + $col1W, $y, $col2W + $col3W, $custH);
 
-        $pdf->SetXY($x0 + 2.2, $y + 1.8);
-        $pdf->SetFont('times', 'B', 9.5);
-        $pdf->Cell($col1W - 4.4, 4.5, 'Customer Details:', 0, 1, 'L');
-        $pdf->SetX($x0 + 2.2);
-        $pdf->SetFont('times', '', 9.5);
-        $pdf->MultiCell($col1W - 4.4, 4.4, (string) $inv['customer_details'], 0, 'L');
+        $pdf->SetXY($x0 + 2.5, $y + 2.0);
+        $pdf->SetFont('times', 'B', 11.0);
+        $pdf->Cell($col1W - 5.0, 5.0, 'Customer Details:', 0, 1, 'L');
+        $pdf->SetX($x0 + 2.5);
+        $pdf->SetFont('times', '', 11.0);
+        $pdf->MultiCell($col1W - 5.0, 5.0, (string) $inv['customer_details'], 0, 'L');
 
-        $pdf->SetXY($x0 + $col1W + 2.2, $y + 1.8);
-        $pdf->SetFont('times', '', 9.5);
-        $pdf->MultiCell(($col2W + $col3W) - 4.4, 4.6, 'Reference : ' . (string) $inv['reference_text'], 0, 'L');
+        $pdf->SetXY($x0 + $col1W + 2.5, $y + 2.0);
+        $pdf->SetFont('times', '', 11.0);
+        $pdf->MultiCell(($col2W + $col3W) - 5.0, 5.0, 'Reference : ' . (string) $inv['reference_text'], 0, 'L');
 
         $y += $custH;
 
         // 4. LINE ITEMS TABLE
-        $wCols = [11.0, 65.0, 36.0, 26.0, 36.0]; // sum = 174mm
+        $wCols = [12.0, 66.0, 40.0, 26.0, 38.0]; // sum = 182mm
         $curCode = (string) $inv['currency_code'];
 
-        // Table Header
-        $headH = 12.0;
-        $cx = $x0;
-        foreach ($wCols as $cw) {
-            $pdf->Rect($cx, $y, $cw, $headH);
-            $cx += $cw;
-        }
-        $pdf->SetFont('times', 'B', 9.8);
-        $pdf->SetTextColor(0, 0, 0);
-        $pdf->SetXY($x0 + 1.5, $y + 2.0);
-        $pdf->Cell($wCols[0] - 3, 5, '#', 0, 0, 'L');
-        $pdf->SetXY($x0 + $wCols[0] + 2, $y + 2.0);
-        $pdf->Cell($wCols[1] - 4, 5, 'Item Description', 0, 0, 'L');
-        $pdf->SetXY($x0 + $wCols[0] + $wCols[1] + 2, $y + 1.5);
-        $pdf->MultiCell($wCols[2] - 4, 4.4, "Total Project\nValue ({$curCode})", 0, 'L');
-        $pdf->SetXY($x0 + $wCols[0] + $wCols[1] + $wCols[2] + 2, $y + 2.0);
-        $pdf->Cell($wCols[3] - 4, 5, 'Milestone %', 0, 0, 'L');
-        $pdf->SetXY($x0 + $wCols[0] + $wCols[1] + $wCols[2] + $wCols[3] + 2, $y + 1.5);
-        $pdf->MultiCell($wCols[4] - 4, 4.4, "Amount Due\n({$curCode})", 0, 'L');
-        $y += $headH;
-
-        // Item Rows
-        foreach ($items as $idx => $it) {
-            $pdf->SetFont('times', 'B', 9.5);
-            $descLines = max(1, $pdf->getNumLines((string) $it['description'], $wCols[1] - 4));
-            $valLines = $it['value_display_mode'] === 'paid_breakdown' ? 3 : ($it['value_display_mode'] === 'paid_deduction' ? 2 : 1);
-            $rowH = max(16.0, 5.5 + max($descLines, $valLines) * 4.7);
-
-            if ($y + $rowH > 235) {
-                $pdf->AddPage();
-                $y = 18.0;
-            }
-
+        $drawTableHead = function () use ($pdf, $x0, &$y, $wCols, $curCode) {
+            $headH = 13.0;
             $cx = $x0;
             foreach ($wCols as $cw) {
-                $pdf->Rect($cx, $y, $cw, $rowH);
+                $pdf->Rect($cx, $y, $cw, $headH);
                 $cx += $cw;
             }
+            $pdf->SetFont('times', 'B', 11.0);
+            $pdf->SetTextColor(0, 0, 0);
+            $pdf->SetXY($x0 + 1.8, $y + 2.2);
+            $pdf->Cell($wCols[0] - 3.6, 5.5, '#', 0, 0, 'L');
+            $pdf->SetXY($x0 + $wCols[0] + 2.2, $y + 2.2);
+            $pdf->Cell($wCols[1] - 4.4, 5.5, 'Item Description', 0, 0, 'L');
+            $pdf->SetXY($x0 + $wCols[0] + $wCols[1] + 2.2, $y + 1.6);
+            $pdf->MultiCell($wCols[2] - 4.4, 4.9, "Total Project\nValue ({$curCode})", 0, 'L');
+            $pdf->SetXY($x0 + $wCols[0] + $wCols[1] + $wCols[2] + 2.2, $y + 2.2);
+            $pdf->Cell($wCols[3] - 4.4, 5.5, 'Milestone %', 0, 0, 'L');
+            $pdf->SetXY($x0 + $wCols[0] + $wCols[1] + $wCols[2] + $wCols[3] + 2.2, $y + 1.6);
+            $pdf->MultiCell($wCols[4] - 4.7, 4.9, "Amount Due\n({$curCode})", 0, 'R');
+            $y += $headH;
+        };
+
+        $drawColBorders = function (float $topY, float $height) use ($pdf, $x0, $totalW, $wCols) {
+            $cx = $x0;
+            $pdf->Line($cx, $topY, $cx, $topY + $height);
+            foreach ($wCols as $cw) {
+                $cx += $cw;
+                $pdf->Line($cx, $topY, $cx, $topY + $height);
+            }
+        };
+
+        $drawTableHead();
+
+        // Item Rows (continuous vertical borders, no horizontal divider between items)
+        foreach ($items as $idx => $it) {
+            $pdf->SetFont('times', 'B', 11.0);
+            $descLines = max(1, $pdf->getNumLines((string) $it['description'], $wCols[1] - 4.4));
+            $valLines = $it['value_display_mode'] === 'paid_breakdown' ? 3 : ($it['value_display_mode'] === 'paid_deduction' ? 2 : 1);
+            $rowH = max(18.0, 7.0 + max($descLines, $valLines) * 5.2);
+
+            if ($y + $rowH > 236) {
+                $pdf->Line($x0, $y, $x0 + $totalW, $y);
+                $pdf->AddPage();
+                $y = 14.0;
+                $drawTableHead();
+            }
+
+            $drawColBorders($y, $rowH);
 
             // #
-            $pdf->SetFont('times', '', 9.5);
+            $pdf->SetFont('times', '', 11.0);
             $pdf->SetTextColor(0, 0, 0);
-            $pdf->SetXY($x0 + 1.5, $y + 2.2);
-            $pdf->Cell($wCols[0] - 3, 5, (string) ($idx + 1), 0, 0, 'L');
+            $pdf->SetXY($x0 + 1.8, $y + 2.5);
+            $pdf->Cell($wCols[0] - 3.6, 5.5, (string) ($idx + 1), 0, 0, 'L');
 
             // Description
-            $pdf->SetFont('times', 'B', 9.5);
-            $pdf->SetXY($x0 + $wCols[0] + 2, $y + 2.2);
-            $pdf->MultiCell($wCols[1] - 4, 4.6, (string) $it['description'], 0, 'L');
+            $pdf->SetFont('times', 'B', 11.0);
+            $pdf->SetXY($x0 + $wCols[0] + 2.2, $y + 2.5);
+            $pdf->MultiCell($wCols[1] - 4.4, 5.2, (string) $it['description'], 0, 'L');
 
             // Total Project Value (LKR) + Paid Breakdown
-            $vx = $x0 + $wCols[0] + $wCols[1] + 2;
-            $vw = $wCols[2] - 4;
-            $vy = $y + 2.2;
+            $vx = $x0 + $wCols[0] + $wCols[1] + 2.2;
+            $vw = $wCols[2] - 4.4;
+            $vy = $y + 2.5;
             $pv   = (float) $it['project_value'];
             $paid = (float) $it['paid_amount'];
 
             $pdf->SetXY($vx, $vy);
-            $pdf->SetFont('times', '', 9.5);
+            $pdf->SetFont('times', '', 11.0);
             $pdf->SetTextColor(0, 0, 0);
             if ($it['value_display_mode'] === 'paid_deduction') {
-                $pdf->Cell($vw, 4.5, number_format($pv, 2) . ' -', 0, 1, 'L');
+                $pdf->Cell($vw, 5.2, number_format($pv, 2) . ' -', 0, 1, 'L');
                 $pdf->SetX($vx);
                 $pdf->SetTextColor(220, 38, 38);
-                $pdf->Cell($vw, 4.5, number_format($paid, 2) . ' (paid)', 0, 1, 'L');
+                $pdf->Cell($vw, 5.2, number_format($paid, 2) . ' (paid)', 0, 1, 'L');
             } elseif ($it['value_display_mode'] === 'paid_breakdown') {
-                $pdf->Cell($vw, 4.5, number_format($pv, 2), 0, 1, 'L');
-                $pdf->SetX($vx);
-                $pdf->SetFont('times', 'B', 9.5);
+                $pdf->Cell($vw, 5.2, number_format($pv, 2), 0, 1, 'L');
+                $pdf->SetXY($vx, $vy + 6.0);
+                $pdf->SetFont('times', 'B', 11.0);
                 $pdf->SetTextColor(29, 78, 216);
-                $pdf->Cell($vw, 4.5, number_format($paid, 2), 0, 1, 'L');
+                $pdf->Cell($vw, 5.2, number_format($paid, 2), 0, 1, 'L');
                 $pdf->SetX($vx);
-                $pdf->Cell($vw, 4.5, number_format(max(0.0, $pv - $paid), 2), 0, 1, 'L');
+                $pdf->Cell($vw, 5.2, number_format(max(0.0, $pv - $paid), 2), 0, 1, 'L');
             } else {
-                $pdf->Cell($vw, 4.5, number_format($pv, 2), 0, 1, 'L');
+                $pdf->Cell($vw, 5.2, number_format($pv, 2), 0, 1, 'L');
             }
 
             // Milestone %
             $pdf->SetTextColor(0, 0, 0);
-            $pdf->SetFont('times', '', 9.5);
-            $pdf->SetXY($x0 + $wCols[0] + $wCols[1] + $wCols[2] + 2, $y + 2.2);
-            $pdf->Cell($wCols[3] - 4, 5, (string) ($it['milestone_label'] ?: '—'), 0, 0, 'L');
+            $pdf->SetFont('times', '', 11.0);
+            $pdf->SetXY($x0 + $wCols[0] + $wCols[1] + $wCols[2] + 2.2, $y + 2.5);
+            $pdf->Cell($wCols[3] - 4.4, 5.5, (string) ($it['milestone_label'] ?: '—'), 0, 0, 'L');
 
-            // Amount Due (LKR) — bottom/mid crisp bold
+            // Amount Due (LKR) — right-aligned directly above Totals column
             $due = (float) $it['amount_due'];
-            $pdf->SetFont('times', 'B', 9.8);
-            $pdf->SetXY($x0 + $wCols[0] + $wCols[1] + $wCols[2] + $wCols[3] + 2, $y + max(2.2, $rowH - 7.5));
-            $pdf->Cell($wCols[4] - 4, 5, $due > 0 ? number_format($due, 2) : '', 0, 0, 'L');
+            $pdf->SetFont('times', 'B', 11.2);
+            $pdf->SetXY($x0 + $wCols[0] + $wCols[1] + $wCols[2] + $wCols[3] + 2.2, $y + 2.5);
+            $pdf->Cell($wCols[4] - 4.7, 5.5, $due > 0 ? number_format($due, 2) : '', 0, 0, 'R');
 
             $y += $rowH;
         }
 
-        // Airy spacer row inside item columns when fewer items (matches invoice screenshot)
-        if ($y < 145) {
-            $padH = min(22.0, 150.0 - $y);
+        // Balanced spacer row inside item columns matching screenshot proportions
+        if ($y < 148) {
+            $padH = min(16.0, 152.0 - $y);
             if ($padH > 4) {
-                $cx = $x0;
-                foreach ($wCols as $cw) {
-                    $pdf->Rect($cx, $y, $cw, $padH);
-                    $cx += $cw;
-                }
+                $drawColBorders($y, $padH);
                 $y += $padH;
             }
         }
+        $pdf->Line($x0, $y, $x0 + $totalW, $y);
 
-        // 5. TOTALS BLOCK
+        // 5. TOTALS BLOCK (Every right-side price shares exact right edge: $rightEdge)
+        $amtColX    = $x0 + $wCols[0] + $wCols[1] + $wCols[2] + $wCols[3]; // x0 + 144
+        $amtColW    = $wCols[4] - 2.5; // 35.5
+        $rightEdge  = $x0 + $totalW - 2.5; // 193.5mm
+        $lblEndX    = $amtColX - 2.0; // label right edge cleanly left of price column
+
         // Row A: Total Items / Qty | Taxable Amount | value
-        $sumH = 7.5;
+        $sumH = 8.2;
         $pdf->Rect($x0, $y, $totalW, $sumH);
-        $pdf->SetFont('times', 'B', 9.8);
+        $pdf->SetFont('times', 'B', 11.0);
         $pdf->SetTextColor(0, 0, 0);
-        $pdf->SetXY($x0 + 2.2, $y + 1.2);
-        $pdf->Cell(74, 5, 'Total Items / Qty : ' . count($items), 0, 0, 'L');
-        $pdf->SetXY($x0 + 82, $y + 1.2);
-        $pdf->Cell(54, 5, 'Taxable Amount', 0, 0, 'R');
-        $pdf->SetXY($x0 + 138, $y + 1.2);
-        $pdf->Cell(33.5, 5, number_format((float) $inv['taxable_amount'], 2), 0, 0, 'R');
+        $pdf->SetXY($x0 + 2.5, $y + 1.4);
+        $pdf->Cell(74, 5.5, 'Total Items / Qty : ' . count($items), 0, 0, 'L');
+        $pdf->SetXY($lblEndX - 62.0, $y + 1.4);
+        $pdf->Cell(62.0, 5.5, 'Taxable Amount', 0, 0, 'R');
+        $pdf->SetXY($amtColX, $y + 1.4);
+        $pdf->Cell($amtColW, 5.5, number_format((float) $inv['taxable_amount'], 2), 0, 0, 'R');
         $y += $sumH;
 
         // Row B: Tax (VAT X%) | value
         $pdf->Rect($x0, $y, $totalW, $sumH);
-        $pdf->SetXY($x0 + 82, $y + 1.2);
-        $pdf->Cell(54, 5, 'Tax (VAT ' . rtrim(rtrim(number_format((float) $inv['tax_rate'], 2), '0'), '.') . '%)', 0, 0, 'R');
-        $pdf->SetXY($x0 + 138, $y + 1.2);
-        $pdf->Cell(33.5, 5, number_format((float) $inv['tax_amount'], 2), 0, 0, 'R');
+        $pdf->SetXY($lblEndX - 62.0, $y + 1.4);
+        $pdf->Cell(62.0, 5.5, 'Tax (VAT ' . rtrim(rtrim(number_format((float) $inv['tax_rate'], 2), '0'), '.') . '%)', 0, 0, 'R');
+        $pdf->SetXY($amtColX, $y + 1.4);
+        $pdf->Cell($amtColW, 5.5, number_format((float) $inv['tax_amount'], 2), 0, 0, 'R');
         $y += $sumH;
 
         // Row C: Total Amount Due + In Words
-        $wordsH = 19.0;
+        $wordsH = 21.0;
         $pdf->Rect($x0, $y, $totalW, $wordsH);
-        $pdf->SetXY($x0 + 82, $y + 1.8);
-        $pdf->SetFont('times', 'B', 10.0);
-        $pdf->Cell(54, 5.5, 'Total Amount Due', 0, 0, 'R');
+        $pdf->SetXY($lblEndX - 62.0, $y + 2.0);
+        $pdf->SetFont('times', 'B', 11.5);
+        $pdf->Cell(62.0, 6.0, 'Total Amount Due', 0, 0, 'R');
 
-        $amtStr = number_format((float) $inv['total_amount_due'], 2);
-        $sym    = (string) ($inv['total_symbol'] ?: 'Rs.');
-        $pdf->SetXY($x0 + 138, $y + 1.6);
-        if ($hasNirmala && str_contains($sym, 'රු')) {
-            // Right-align symbol + formatted amount cleanly
-            $pdf->SetFont('times', 'B', 10.2);
-            $numW = $pdf->GetStringWidth(' ' . $amtStr);
-            $pdf->SetFont('nirmala', '', 10.2);
-            $symW = $pdf->GetStringWidth($sym);
-            $startX = ($x0 + 171.5) - ($symW + $numW);
-            $pdf->SetXY($startX, $y + 1.5);
-            $pdf->Cell($symW, 5.5, $sym, 0, 0, 'L');
-            $pdf->SetFont('times', 'B', 10.2);
-            $pdf->Cell($numW, 5.5, ' ' . $amtStr, 0, 0, 'L');
+        $amtStr  = number_format((float) $inv['total_amount_due'], 2);
+        $sym     = (string) ($inv['total_symbol'] ?: 'Rs.');
+        $ruImg   = dirname(__DIR__, 2) . '/assets/img/ru_symbol.jpg';
+        if (str_contains($sym, 'රු') && file_exists($ruImg)) {
+            $pdf->SetFont('times', 'B', 11.5);
+            $numStr = ' ' . $amtStr;
+            $numW   = $pdf->GetStringWidth($numStr);
+            $symH   = 3.4;
+            $symW   = 4.35;
+            $pdf->Image($ruImg, $rightEdge - $numW - $symW - 0.4, $y + 3.0, $symW, $symH, 'JPG');
+            $pdf->SetXY($rightEdge - $numW, $y + 2.0);
+            $pdf->Cell($numW, 6.0, $numStr, 0, 0, 'R');
         } else {
-            $pdf->SetFont('times', 'B', 10.2);
+            $pdf->SetFont('times', 'B', 11.5);
             $fallbackSym = str_contains($sym, 'රු') ? 'Rs.' : $sym;
-            $pdf->Cell(33.5, 5.5, $fallbackSym . ' ' . $amtStr, 0, 0, 'R');
+            $pdf->SetXY($amtColX, $y + 2.0);
+            $pdf->Cell($amtColW, 6.0, $fallbackSym . ' ' . $amtStr, 0, 0, 'R');
         }
 
-        // Amount in words line
-        $pdf->SetXY($x0 + 2.5, $y + 9.8);
-        $pdf->SetFont('times', 'B', 9.6);
-        $labelW = $pdf->GetStringWidth('Total amount (in words): ');
+        // Amount in words line (cleanly right-aligned to $rightEdge)
+        $pdf->SetFont('times', 'B', 11.0);
+        $labelText = 'Total amount (in words): ';
+        $labelW    = $pdf->GetStringWidth($labelText);
         $wordsText = (string) $inv['amount_in_words'];
-        $pdf->SetFont('times', '', 9.6);
+        $pdf->SetFont('times', '', 11.0);
         $valW = $pdf->GetStringWidth($wordsText);
-        $fullWordsX = max($x0 + 3.0, ($x0 + 171.5) - ($labelW + $valW));
-        $pdf->SetXY($fullWordsX, $y + 9.8);
-        $pdf->SetFont('times', 'B', 9.6);
-        $pdf->Cell($labelW, 5.5, 'Total amount (in words): ', 0, 0, 'L');
-        $pdf->SetFont('times', '', 9.6);
-        $pdf->Cell($valW + 1, 5.5, $wordsText, 0, 0, 'L');
+        $fullWordsX = max($x0 + 3.0, $rightEdge - ($labelW + $valW));
+        $pdf->SetXY($fullWordsX, $y + 11.2);
+        $pdf->SetFont('times', 'B', 11.0);
+        $pdf->Cell($labelW, 6.0, $labelText, 0, 0, 'L');
+        $pdf->SetFont('times', '', 11.0);
+        $pdf->Cell($valW + 1.0, 6.0, $wordsText, 0, 0, 'L');
         $y += $wordsH;
 
-        // 6. BOTTOM SECTION: BANK DETAILS | QR CODE | OFFICIAL STAMP
-        $botH = 42.0;
-        $bankAreaW = 126.0;
-        $stampAreaW = $totalW - $bankAreaW; // 48mm
+        // 6. BOTTOM SECTION: BANK DETAILS | OFFICIAL STAMP (No QR Code)
+        $botH = 44.0;
+        $bankAreaW = 128.0;
+        $stampAreaW = $totalW - $bankAreaW; // 54mm
         $pdf->Rect($x0, $y, $bankAreaW, $botH);
         $pdf->Rect($x0 + $bankAreaW, $y, $stampAreaW, $botH);
 
         // Bank Details Text
-        $pdf->SetXY($x0 + 2.5, $y + 2.5);
-        $pdf->SetFont('times', 'B', 9.8);
-        $pdf->Cell(82, 5, 'Bank Details for Remittance:', 0, 1, 'L');
+        $pdf->SetXY($x0 + 2.5, $y + 2.8);
+        $pdf->SetFont('times', 'B', 11.0);
+        $pdf->Cell(120, 5.5, 'Bank Details for Remittance:', 0, 1, 'L');
 
-        $pdf->SetXY($x0 + 2.5, $y + 9.2);
-        $pdf->SetFont('times', '', 9.8);
-        $pdf->Cell(25, 5, 'Account Name: ', 0, 0, 'L');
-        $pdf->SetFont('times', 'B', 9.8);
-        $pdf->Cell(57, 5, (string) $inv['bank_account_name'], 0, 1, 'L');
-
-        $pdf->SetX($x0 + 2.5);
-        $pdf->SetFont('times', '', 9.8);
-        $pdf->Cell(82, 5, 'Bank: ' . (string) $inv['bank_name'], 0, 1, 'L');
+        $pdf->SetXY($x0 + 2.5, $y + 10.4);
+        $pdf->SetFont('times', '', 11.0);
+        $accLblW = $pdf->GetStringWidth('Account Name: ');
+        $pdf->Cell($accLblW, 5.5, 'Account Name: ', 0, 0, 'L');
+        $pdf->SetFont('times', 'B', 11.0);
+        $pdf->Cell(118 - $accLblW, 5.5, (string) $inv['bank_account_name'], 0, 1, 'L');
 
         $pdf->SetX($x0 + 2.5);
-        $pdf->Cell(82, 5, 'Branch: ' . (string) $inv['bank_branch'], 0, 1, 'L');
+        $pdf->SetFont('times', '', 11.0);
+        $pdf->Cell(118, 5.5, 'Bank: ' . (string) $inv['bank_name'], 0, 1, 'L');
 
         $pdf->SetX($x0 + 2.5);
-        $pdf->SetFont('times', 'B', 9.8);
-        $pdf->Cell(82, 5.5, 'Account Number : ' . (string) $inv['bank_account_number'], 0, 1, 'L');
+        $pdf->Cell(118, 5.5, 'Branch: ' . (string) $inv['bank_branch'], 0, 1, 'L');
 
-        // QR Code in center-right of bank box
-        $qrPayload = $this->buildQrContent($inv);
-        $qrStyle = [
-            'border' => 0,
-            'vpadding' => 0,
-            'hpadding' => 0,
-            'fgcolor' => [0, 0, 0],
-            'bgcolor' => false,
-            'module_width' => 1,
-            'module_height' => 1,
-        ];
-        $pdf->write2DBarcode($qrPayload, 'QRCODE,M', $x0 + 91.0, $y + 6.5, 29.0, 29.0, $qrStyle, 'N');
+        $pdf->SetX($x0 + 2.5);
+        $pdf->SetFont('times', 'B', 11.0);
+        $pdf->Cell(118, 5.8, 'Account Number : ' . (string) $inv['bank_account_number'], 0, 1, 'L');
 
-        // For UFOSE Software + Official Circular Blue Stamp
+        // For UFOSE Software + Official UfoseStamp Image
         $pdf->SetXY($x0 + $bankAreaW + 2, $y + 2.2);
-        $pdf->SetFont('times', '', 8.5);
+        $pdf->SetFont('times', '', 10.0);
         $pdf->SetTextColor(75, 85, 99);
-        $pdf->Cell($stampAreaW - 4, 4.5, 'For ' . (string) $inv['company_name'], 0, 1, 'C');
+        $pdf->Cell($stampAreaW - 4, 5.0, 'For ' . (string) $inv['company_name'], 0, 1, 'C');
 
-        $this->drawOfficialCircularStamp(
-            $pdf,
-            $x0 + $bankAreaW + ($stampAreaW / 2.0),
-            $y + 24.5,
-            13.8,
-            $logoPath
-        );
+        $stampPath = dirname(__DIR__, 2) . '/assets/img/ufose_stamp_flat.png';
+        if (file_exists($stampPath)) {
+            $stampSize = 32.0;
+            $stampX = $x0 + $bankAreaW + (($stampAreaW - $stampSize) / 2.0);
+            $pdf->Image($stampPath, $stampX, $y + 9.0, $stampSize, $stampSize, 'PNG');
+        } else {
+            $this->drawOfficialCircularStamp(
+                $pdf,
+                $x0 + $bankAreaW + ($stampAreaW / 2.0),
+                $y + 25.5,
+                15.0,
+                $logoPath
+            );
+        }
 
         $y += $botH;
 
         // 7. FOOTER BELOW BOX
-        $pdf->SetXY($x0, $y + 4.0);
-        $pdf->SetFont('times', 'I', 8.8);
+        $pdf->SetXY($x0, $y + 5.0);
+        $pdf->SetFont('times', 'I', 10.0);
         $pdf->SetTextColor(17, 24, 39);
-        $pdf->Cell($totalW, 5, 'E-Invoice only auto Generated | www.ufosesoftware.com | Ufose Software Company - Finance Division', 0, 0, 'C');
+        $pdf->Cell($totalW, 5.5, 'E-Invoice only auto Generated | www.ufosesoftware.com | Ufose Software Company - Finance Division', 0, 0, 'C');
 
         return $pdf;
     }
@@ -651,28 +656,28 @@ class ClientInvoiceController extends Controller
         $pdf->Circle($cx, $cy, $r);
 
         $pdf->SetLineWidth(0.25);
-        $pdf->Circle($cx, $cy, $r - 4.3);
+        $pdf->Circle($cx, $cy, $r - 4.6);
 
         // Decorative border dots
         $pdf->SetFillColor(100, 116, 139);
         foreach ([15, 28, 152, 165, 195, 208, 332, 345] as $deg) {
             $rad = deg2rad($deg);
-            $px = $cx + ($r - 2.2) * cos($rad);
-            $py = $cy - ($r - 2.2) * sin($rad);
-            $pdf->Circle($px, $py, 0.48, 0, 360, 'F');
+            $px = $cx + ($r - 2.3) * cos($rad);
+            $py = $cy - ($r - 2.3) * sin($rad);
+            $pdf->Circle($px, $py, 0.52, 0, 360, 'F');
         }
 
         // Top circular text: UFOSE SOFTWARE
         $pdf->SetTextColor(29, 78, 216);
-        $pdf->SetFont('helvetica', 'B', 5.8);
-        $this->drawArcText($pdf, $cx, $cy, $r - 2.3, 'UFOSE SOFTWARE', 140, 40, false);
+        $pdf->SetFont('helvetica', 'B', 6.4);
+        $this->drawArcText($pdf, $cx, $cy, $r - 2.4, 'UFOSE SOFTWARE', 142, 38, false);
 
         // Bottom circular text: CONFIDENTIAL
-        $this->drawArcText($pdf, $cx, $cy, $r - 2.3, 'CONFIDENTIAL', 225, 315, true);
+        $this->drawArcText($pdf, $cx, $cy, $r - 2.4, 'CONFIDENTIAL', 222, 318, true);
 
         // Centered miniature logo inside ring
         if (file_exists($logoPath)) {
-            $pdf->Image($logoPath, $cx - 5.2, $cy - 3.6, 10.4, 0, 'JPG');
+            $pdf->Image($logoPath, $cx - 5.8, $cy - 4.0, 11.6, 0, 'JPG');
         } else {
             $pdf->SetXY($cx - 7, $cy - 2);
             $pdf->SetFont('helvetica', 'B', 6.5);

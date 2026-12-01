@@ -85,6 +85,16 @@ $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'csrf', 'role:adm
     $router->get('/settings', 'AdminController@settings');
     $router->post('/settings', 'AdminController@updateSettings');
 
+    // Theme & Festive Effects
+    $router->get('/theme', 'AdminController@themeSettings');
+    $router->post('/theme', 'AdminController@updateThemeSettings');
+
+    // Confidential Fozzy Chat Vault
+    $router->get('/fozzy', 'AdminController@fozzyLogs');
+    $router->post('/fozzy/unlock', 'AdminController@unlockFozzyLogs');
+    $router->post('/fozzy/lock', 'AdminController@lockFozzyLogs');
+    $router->get('/fozzy/export-csv', 'AdminController@exportFozzyLogsCSV');
+
     // Audit Log
     $router->get('/audit-log', 'AdminController@auditLog');
 

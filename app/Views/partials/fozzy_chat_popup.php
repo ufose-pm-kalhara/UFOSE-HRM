@@ -210,6 +210,9 @@ function appendFozzyMessage(sender, text, isTyping) {
     wrap.appendChild(bubble);
     container.appendChild(wrap);
     container.scrollTop = container.scrollHeight;
+    if (sender === 'bot' && !isTyping && window.UfoseThemeSound) {
+        window.UfoseThemeSound.play('fozzy');
+    }
     return wrap;
 }
 

@@ -198,6 +198,13 @@
                             <span>Reports</span>
                         </a>
                     </div>
+                    <div class="nav-item">
+                        <a href="<?= url('admin/fozzy') ?>"
+                            class="nav-link <?= $currentPage === 'fozzy' ? 'active' : '' ?>">
+                            <i class="bi bi-robot"></i>
+                            <span>Fozzy</span>
+                        </a>
+                    </div>
 
                     <div class="nav-section-label">System</div>
                     <div class="nav-item">
@@ -205,6 +212,13 @@
                             class="nav-link <?= $currentPage === 'audit' ? 'active' : '' ?>">
                             <i class="bi bi-shield-lock-fill"></i>
                             <span>Audit Log</span>
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a href="<?= url('admin/theme') ?>"
+                            class="nav-link <?= $currentPage === 'theme' ? 'active' : '' ?>">
+                            <i class="bi bi-snow2"></i>
+                            <span>Theme</span>
                         </a>
                     </div>
                     <div class="nav-item">
@@ -717,6 +731,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- App JS -->
     <script src="<?= asset('js/app.js') ?>"></script>
+    <?php include dirname(__DIR__) . '/partials/theme_effects.php'; ?>
 </body>
 
 </html>

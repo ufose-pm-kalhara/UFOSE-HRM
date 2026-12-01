@@ -648,17 +648,19 @@
                     <div class="dropdown">
                         <button class="notification-bell" data-bs-toggle="dropdown" aria-label="Notifications">
                             <i class="bi bi-bell-fill"></i>
-                            <span class="notification-count" id="notifCount">3</span>
+                            <span class="notification-count" id="notifCount" style="display:none;">0</span>
                         </button>
-                        <div class="dropdown-menu dropdown-menu-end"
-                            style="width:340px; max-height:400px; overflow-y:auto;">
-                            <div class="px-3 py-2 d-flex justify-content-between align-items-center">
-                                <span class="fw-bold fs-sm">Notifications</span>
-                                <a href="<?= url('shared/notifications') ?>" class="fs-xs text-accent">View All</a>
+                        <div class="dropdown-menu dropdown-menu-end mobile-notif-drawer"
+                            style="width:375px; max-width:92vw; max-height:460px; overflow-y:auto;">
+                            <div class="px-3 py-2 d-flex justify-content-between align-items-center mobile-notif-drawer-head">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="fw-bold fs-sm text-dark">Notifications</span>
+                                    <span class="badge bg-success-subtle text-success rounded-pill" style="font-size:10px;">Live</span>
+                                </div>
+                                <a href="<?= url('shared/notifications') ?>" class="fs-xs fw-bold text-success text-decoration-none">Open Inbox</a>
                             </div>
-                            <div class="dropdown-divider"></div>
-                            <div id="notifList">
-                                <div class="text-center py-3 text-muted fs-sm">No new notifications</div>
+                            <div id="notifList" class="p-2 d-flex flex-column gap-2">
+                                <div class="text-center py-4 text-muted fs-sm">No new notifications</div>
                             </div>
                         </div>
                     </div>

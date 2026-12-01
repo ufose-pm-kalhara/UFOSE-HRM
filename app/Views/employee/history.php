@@ -23,7 +23,11 @@
                             <td colspan="7" class="text-center py-5 text-muted">No attendance logs registered yet.</td>
                         </tr>
                     <?php else: ?>
-                        <?php foreach ($history as $log): ?>
+                        <?php $serverTs = time(); ?>
+                        <?php foreach ($history as $log):
+                            $workedSec = calculateWorkedSeconds($log, $serverTs);
+                            $breakSec  = calculateBreakSeconds($log, $serverTs);
+                        ?>
                             <tr class="border-color">
                                 <td class="ps-4 fw-bold text-primary">
                                     <?= formatDate(date('Y-m-d', strtotime($log['clock_in_at']))) ?>
@@ -33,8 +37,15 @@
                                 </td>
                                 <td class="fw-semibold text-success"><?= formatDateTime($log['clock_in_at']) ?></td>
                                 <td class="fw-semibold text-danger"><?= $log['clock_out_at'] ? formatDateTime($log['clock_out_at']) : '—' ?></td>
-                                <td><?= e($log['break_minutes'] ?: 0) ?> mins</td>
-                                <td class="fw-bold"><?= $log['total_hours'] !== null ? e($log['total_hours']) . ' hrs' : '—' ?></td>
+                                <td><?= $breakSec > 0 ? e(formatDurationHuman($breakSec)) : '0m' ?></td>
+                                <td class="fw-bold">
+                                    <?php if ($log['status'] !== 'clocked_out'): ?>
+                                        <span class="text-success" style="font-family: monospace;"><?= formatDurationClock($workedSec) ?></span>
+                                        <span class="badge bg-success ms-1" style="font-size:10px;">Active</span>
+                                    <?php else: ?>
+                                        <?= e(formatDurationHuman($workedSec, true)) ?>
+                                    <?php endif; ?>
+                                </td>
                                 <td class="pe-4">
                                     <?php if ($log['attendance_status'] === 'on_time'): ?>
                                         <span class="badge bg-success">On Time</span>

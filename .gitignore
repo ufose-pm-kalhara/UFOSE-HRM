@@ -1,0 +1,39 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Composer dependencies
+/vendor/
+
+# Storage, Logs & Runtime Files
+/storage/logs/*
+!/storage/logs/.gitkeep
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+/storage/migrations.lock
+*.log
+
+# Synced Public Uploads (Avatars / Attachments)
+/assets/uploads/*
+!/assets/uploads/.gitkeep
+
+# Temporary, Cache & Backup Files
+*.tmp
+*.temp
+*.bak
+*.swp
+*.cache
+.phpunit.result.cache
+
+# IDE & Editor Configs
+/.vscode/
+/.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS Generated Files
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db

@@ -1,195 +1,351 @@
-<div class="d-flex justify-content-between align-items-center mb-4 fade-in">
+<?php
+$rolePrefix = activeRole() === 'hr' ? 'hr' : 'admin';
+?>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 fade-in">
     <div>
-        <h2 class="h4 mb-1 fw-bold">Reports & Analytics</h2>
-        <p class="text-secondary mb-0 fs-sm">Export platform statistics and monitor operational performance metrics</p>
+        <h2 class="h4 mb-1 fw-bold text-dark-title">Reports &amp; Workforce Analytics</h2>
+        <p class="text-secondary mb-0 fs-sm">Exact worked-hours tracking, performance metrics, leave analytics &amp; graphical XLSX / PDF / CSV exports</p>
     </div>
+    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-2 fw-semibold">
+        <i class="bi bi-calendar-range me-1"></i> <?= formatDate($monthStart) ?> – <?= formatDate($monthEnd) ?>
+    </span>
 </div>
 
-<!-- Export Controls Card -->
-<div class="card mb-4 fade-in" style="background: var(--bg-card); border: 1px solid var(--border-color);">
-    <div class="card-header border-color">
-        <h3 class="card-title h6 mb-0 text-accent"><i class="bi bi-download me-2"></i>Generate & Export Data</h3>
+<!-- Filter & Multi-Format Export Command Bar -->
+<div class="hr-glass-card mb-4 fade-in">
+    <div class="hr-glass-card-header">
+        <div class="hr-glass-card-title">
+            <span class="hr-title-icon"><i class="bi bi-file-earmark-bar-graph"></i></span>
+            <span>Report Period &amp; Document Export</span>
+        </div>
+        <span class="fs-xs text-muted fw-semibold">Excel (.xlsx), Graphical PDF &amp; UTF-8 CSV</span>
     </div>
-    <div class="card-body">
-        <form class="row g-3 align-items-end">
-            <div class="col-md-4">
-                <label for="from" class="form-label text-primary">From Date</label>
-                <input type="date" class="form-control bg-input border-color text-primary" id="from" name="from" value="<?= e($monthStart) ?>">
+    <div class="p-3 p-md-4">
+        <form action="<?= url("{$rolePrefix}/reports") ?>" method="GET" class="row g-3 align-items-end">
+            <div class="col-md-2 col-6">
+                <label for="from" class="form-label fs-xs fw-bold text-uppercase text-secondary">From Date</label>
+                <input type="date" class="form-control" id="from" name="from" value="<?= e($monthStart) ?>" required>
             </div>
-            <div class="col-md-4">
-                <label for="to" class="form-label text-primary">To Date</label>
-                <input type="date" class="form-control bg-input border-color text-primary" id="to" name="to" value="<?= e($monthEnd) ?>">
+            <div class="col-md-2 col-6">
+                <label for="to" class="form-label fs-xs fw-bold text-uppercase text-secondary">To Date</label>
+                <input type="date" class="form-control" id="to" name="to" value="<?= e($monthEnd) ?>" required>
             </div>
-            <div class="col-md-4">
-                <div class="d-flex gap-2">
-                    <button type="button" onclick="exportData('csv')" class="btn btn-outline-success flex-grow-1"><i class="bi bi-file-earmark-spreadsheet me-2"></i>Export CSV</button>
-                    <button type="button" onclick="exportData('pdf')" class="btn btn-success flex-grow-1"><i class="bi bi-file-pdf me-2"></i>Export PDF</button>
+            <div class="col-md-3">
+                <label for="reportTypeSelect" class="form-label fs-xs fw-bold text-uppercase text-secondary">Document Scope</label>
+                <select id="reportTypeSelect" class="form-select">
+                    <option value="comprehensive" selected>Comprehensive (Attendance + Leave)</option>
+                    <option value="attendance">Attendance &amp; Working Hours Only</option>
+                    <option value="leave">Leave Applications &amp; Balances Only</option>
+                </select>
+            </div>
+            <div class="col-md-5">
+                <div class="d-flex flex-wrap gap-2 justify-content-md-end">
+                    <button type="submit" class="btn btn-light border rounded-pill px-3 fw-semibold">
+                        <i class="bi bi-funnel me-1"></i> Apply
+                    </button>
+                    <button type="button" onclick="exportReport('xlsx')" class="btn btn-success rounded-pill px-3 fw-bold shadow-sm">
+                        <i class="bi bi-file-earmark-excel-fill me-1"></i> XLSX
+                    </button>
+                    <button type="button" onclick="exportReport('pdf')" class="btn btn-danger rounded-pill px-3 fw-bold shadow-sm">
+                        <i class="bi bi-file-earmark-pdf-fill me-1"></i> PDF
+                    </button>
+                    <button type="button" onclick="exportReport('csv')" class="btn btn-outline-success rounded-pill px-3 fw-semibold">
+                        <i class="bi bi-filetype-csv me-1"></i> CSV
+                    </button>
                 </div>
             </div>
         </form>
     </div>
 </div>
 
-<!-- Stats Grid -->
-<div class="row fade-in stagger-item mb-4">
-    <!-- Total Shifts Filled -->
-    <div class="col-md-3 mb-3">
-        <div class="card h-100" style="background: var(--bg-card); border: 1px solid var(--border-color); padding: 20px;">
-            <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="text-muted fs-xs fw-bold uppercase">Shifts Worked</span>
-                <i class="bi bi-calendar-check text-success fs-4"></i>
+<!-- Top 4 Frosted KPI Bento Cards -->
+<div class="hr-stats-row mb-4 fade-in">
+    <div class="hr-stat-card">
+        <div class="hr-stat-top">
+            <span class="hr-stat-label">Total Hours Done</span>
+            <span class="hr-stat-icon green"><i class="bi bi-stopwatch-fill"></i></span>
+        </div>
+        <div class="hr-stat-value"><?= e($summary['total_hours_human']) ?></div>
+        <div class="hr-stat-sub">Across <?= (int) $summary['total_shifts'] ?> clocked shift(s) &bull; Avg <?= e($summary['avg_hours_human']) ?></div>
+    </div>
+
+    <div class="hr-stat-card">
+        <div class="hr-stat-top">
+            <span class="hr-stat-label">Punctuality Rate</span>
+            <span class="hr-stat-icon cyan"><i class="bi bi-alarm-fill"></i></span>
+        </div>
+        <div class="hr-stat-value"><?= e($summary['punctuality_rate']) ?>%</div>
+        <div class="hr-stat-sub"><?= (int) $summary['on_time_count'] ?> on-time &bull; <?= (int) $summary['late_count'] ?> late</div>
+    </div>
+
+    <div class="hr-stat-card">
+        <div class="hr-stat-top">
+            <span class="hr-stat-label">Approved Leave Days</span>
+            <span class="hr-stat-icon purple"><i class="bi bi-calendar-check-fill"></i></span>
+        </div>
+        <div class="hr-stat-value"><?= e($leaveStats['approved_days']) ?> d</div>
+        <div class="hr-stat-sub"><?= (int) $leaveStats['approved'] ?> approved &bull; <?= (int) $leaveStats['pending'] ?> pending &bull; <?= (int) $leaveStats['rejected'] ?> rejected</div>
+    </div>
+
+    <div class="hr-stat-card">
+        <div class="hr-stat-top">
+            <span class="hr-stat-label">Workforce Performance</span>
+            <span class="hr-stat-icon amber"><i class="bi bi-graph-up-arrow"></i></span>
+        </div>
+        <div class="hr-stat-value"><?= e($summary['avg_performance']) ?>%</div>
+        <div class="hr-stat-sub">Tasks done: <?= (int) $taskStats['done'] ?>/<?= (int) $taskStats['total'] ?> (<?= e($taskStats['completion_rate']) ?>%)</div>
+    </div>
+</div>
+
+<!-- Interactive Charts Row -->
+<div class="row g-4 mb-4 fade-in">
+    <div class="col-lg-7">
+        <div class="hr-glass-card h-100">
+            <div class="hr-glass-card-header">
+                <div class="hr-glass-card-title">
+                    <span class="hr-title-icon"><i class="bi bi-bar-chart-line-fill"></i></span>
+                    <span>Daily Working Hours &amp; Shift Attendance</span>
+                </div>
+                <span class="badge bg-success-subtle text-success rounded-pill px-2 py-1">Hours &amp; Headcount</span>
             </div>
-            <h4 class="h2 fw-bold text-dark mb-1"><?= e($totalAttendance) ?></h4>
-            <span class="fs-xs text-secondary">In selected month period</span>
+            <div class="p-3 p-md-4" style="height: 290px;">
+                <canvas id="trendChartCanvas"></canvas>
+            </div>
         </div>
     </div>
-    <!-- Avg Shift Duration -->
-    <div class="col-md-3 mb-3">
-        <div class="card h-100" style="background: var(--bg-card); border: 1px solid var(--border-color); padding: 20px;">
-            <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="text-muted fs-xs fw-bold uppercase">Avg Work Hours</span>
-                <i class="bi bi-hourglass-split text-primary fs-4"></i>
+
+    <div class="col-lg-5">
+        <div class="hr-glass-card h-100">
+            <div class="hr-glass-card-header">
+                <div class="hr-glass-card-title">
+                    <span class="hr-title-icon"><i class="bi bi-pie-chart-fill"></i></span>
+                    <span>Leave Breakdown &amp; Punctuality</span>
+                </div>
+                <span class="badge bg-info-subtle text-info rounded-pill px-2 py-1">Distribution</span>
             </div>
-            <h4 class="h2 fw-bold text-dark mb-1"><?= $avgHours !== null ? round((float)$avgHours, 1) . 'h' : '—' ?></h4>
-            <span class="fs-xs text-secondary">Per clocked shift</span>
-        </div>
-    </div>
-    <!-- Late Arrival Rate -->
-    <div class="col-md-3 mb-3">
-        <div class="card h-100" style="background: var(--bg-card); border: 1px solid var(--border-color); padding: 20px;">
-            <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="text-muted fs-xs fw-bold uppercase">Late Arrival Count</span>
-                <i class="bi bi-alarm text-danger fs-4"></i>
+            <div class="p-3 p-md-4" style="height: 290px;">
+                <canvas id="leaveChartCanvas"></canvas>
             </div>
-            <h4 class="h2 fw-bold text-dark mb-1"><?= e($lateCount) ?></h4>
-            <span class="fs-xs text-secondary">Arrivals past grace period</span>
-        </div>
-    </div>
-    <!-- Task Completion Rate -->
-    <div class="col-md-3 mb-3">
-        <div class="card h-100" style="background: var(--bg-card); border: 1px solid var(--border-color); padding: 20px;">
-            <div class="d-flex align-items-center justify-content-between mb-2">
-                <span class="text-muted fs-xs fw-bold uppercase">Task Completion</span>
-                <i class="bi bi-check2-circle text-accent fs-4"></i>
-            </div>
-            <h4 class="h2 fw-bold text-dark mb-1"><?= e($taskStats['completion_rate']) ?>%</h4>
-            <span class="fs-xs text-secondary"><?= e($taskStats['done']) ?> / <?= e($taskStats['total']) ?> Tasks completed</span>
         </div>
     </div>
 </div>
 
-<div class="row">
-    <!-- Top Attendees -->
-    <div class="col-lg-6 mb-4">
-        <div class="card h-100" style="background: var(--bg-card); border: 1px solid var(--border-color);">
-            <div class="card-header border-color">
-                <h3 class="card-title h6 mb-0 text-accent"><i class="bi bi-trophy-fill me-2"></i>Most Active Employees</h3>
-            </div>
-            <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table mb-0 align-middle">
-                        <thead>
-                            <tr class="text-secondary border-color" style="border-bottom: 1px solid var(--border-color);">
-                                <th class="ps-4">Employee</th>
-                                <th>Days Attended</th>
-                                <th class="pe-4">Avg Hours</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php if (empty($topAttendees)): ?>
-                                <tr>
-                                    <td colspan="3" class="text-center py-5 text-muted">No attendance logs.</td>
-                                </tr>
-                            <?php else: ?>
-                                <?php foreach ($topAttendees as $att): ?>
-                                    <tr class="border-color">
-                                        <td class="ps-4">
-                                            <div class="d-flex align-items-center gap-2">
-                                                <img src="<?= avatar($att['avatar_path'] ?? null) ?>" alt="" class="rounded-circle" style="width: 28px; height: 28px; object-fit: cover;">
-                                                <span class="fw-semibold text-primary fs-sm"><?= e($att['name']) ?></span>
-                                            </div>
-                                        </td>
-                                        <td class="text-secondary fw-medium"><?= e($att['days_attended']) ?> days</td>
-                                        <td class="pe-4 fw-bold text-accent"><?= e($att['avg_hours']) ?> hrs</td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                        </tbody>
-                    </table>
+<!-- Employee Performance & Working Hours Leaderboard + Leave Summary -->
+<div class="row g-4 fade-in">
+    <div class="col-lg-7">
+        <div class="hr-glass-card h-100">
+            <div class="hr-glass-card-header">
+                <div class="hr-glass-card-title">
+                    <span class="hr-title-icon"><i class="bi bi-trophy-fill"></i></span>
+                    <span>Employee Performance &amp; Done Hours</span>
                 </div>
+                <span class="fs-xs text-muted fw-semibold"><?= count($employeePerformance) ?> Active Contributors</span>
+            </div>
+            <div class="table-responsive px-3 pb-3 pt-2">
+                <table class="table hr-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th class="text-center">Shifts</th>
+                            <th class="text-end">Done Time</th>
+                            <th class="text-end">Avg/Shift</th>
+                            <th class="text-end">On-Time</th>
+                            <th class="text-end">Performance</th>
+                            <th class="text-center">Rating</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($employeePerformance)): ?>
+                            <tr><td colspan="7" class="text-center py-5 text-muted">No attendance records found in this range.</td></tr>
+                        <?php else: ?>
+                            <?php foreach ($employeePerformance as $ep):
+                                $rCls = $ep['performance_score'] >= 85
+                                    ? 'bg-success-subtle text-success border-success-subtle'
+                                    : ($ep['performance_score'] >= 65 ? 'bg-warning-subtle text-warning border-warning-subtle' : 'bg-danger-subtle text-danger border-danger-subtle');
+                            ?>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <img src="<?= avatar($ep['avatar_path'] ?? null) ?>" alt="" class="hr-emp-avatar">
+                                            <div>
+                                                <div class="fw-bold text-dark"><?= e($ep['name']) ?></div>
+                                                <span class="badge <?= $ep['employment_type'] === 'temporary' ? 'bg-warning text-dark' : 'bg-info-subtle text-info' ?>" style="font-size:9.5px;">
+                                                    <?= ucfirst($ep['employment_type']) ?>
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center fw-semibold"><?= (int) $ep['days_attended'] ?></td>
+                                    <td class="text-end fw-bold text-success font-monospace"><?= e($ep['total_worked_human']) ?></td>
+                                    <td class="text-end text-secondary font-monospace"><?= e($ep['avg_worked_human']) ?></td>
+                                    <td class="text-end fw-semibold"><?= e($ep['punctuality_rate']) ?>%</td>
+                                    <td class="text-end" style="min-width:105px;">
+                                        <div class="d-flex align-items-center justify-content-end gap-2">
+                                            <div class="progress flex-grow-1" style="height:6px; max-width:55px; background:rgba(15,70,40,0.08);">
+                                                <div class="progress-bar bg-success" style="width:<?= min(100, $ep['performance_score']) ?>%;"></div>
+                                            </div>
+                                            <span class="fw-bold text-dark"><?= e($ep['performance_score']) ?>%</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge border rounded-pill px-2 py-1 <?= $rCls ?>"><?= e($ep['rating']) ?></span>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 
-    <!-- Monthly Leave Statuses -->
-    <div class="col-lg-6 mb-4">
-        <div class="card h-100" style="background: var(--bg-card); border: 1px solid var(--border-color);">
-            <div class="card-header border-color">
-                <h3 class="card-title h6 mb-0 text-accent"><i class="bi bi-calendar-x-fill me-2"></i>Leave Status Summary</h3>
-            </div>
-            <div class="card-body">
-                <div class="d-flex flex-column gap-4 justify-content-center h-100 py-3">
-                    <div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-primary fw-semibold fs-sm">Approved Leaves</span>
-                            <span class="text-secondary fs-sm fw-bold"><?= e($leaveStats['approved']) ?> Requests</span>
-                        </div>
-                        <div class="progress bg-input" style="height: 10px;">
-                            <?php 
-                            $appPercent = $leaveStats['total'] > 0 ? ($leaveStats['approved'] / $leaveStats['total']) * 100 : 0; 
-                            ?>
-                            <div class="progress-bar bg-success" style="width: <?= $appPercent ?>%;"></div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-primary fw-semibold fs-sm">Pending Approval</span>
-                            <span class="text-secondary fs-sm fw-bold"><?= e($leaveStats['pending']) ?> Requests</span>
-                        </div>
-                        <div class="progress bg-input" style="height: 10px;">
-                            <?php 
-                            $penPercent = $leaveStats['total'] > 0 ? ($leaveStats['pending'] / $leaveStats['total']) * 100 : 0; 
-                            ?>
-                            <div class="progress-bar bg-warning" style="width: <?= $penPercent ?>%;"></div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-primary fw-semibold fs-sm">Rejected Requests</span>
-                            <span class="text-secondary fs-sm fw-bold"><?= e($leaveStats['rejected']) ?> Requests</span>
-                        </div>
-                        <div class="progress bg-input" style="height: 10px;">
-                            <?php 
-                            $rejPercent = $leaveStats['total'] > 0 ? ($leaveStats['rejected'] / $leaveStats['total']) * 100 : 0; 
-                            ?>
-                            <div class="progress-bar bg-danger" style="width: <?= $rejPercent ?>%;"></div>
-                        </div>
-                    </div>
+    <div class="col-lg-5">
+        <div class="hr-glass-card h-100">
+            <div class="hr-glass-card-header">
+                <div class="hr-glass-card-title">
+                    <span class="hr-title-icon"><i class="bi bi-calendar2-week-fill"></i></span>
+                    <span>Recent Leave Summary</span>
                 </div>
+                <span class="fs-xs text-muted fw-semibold"><?= (int) $leaveStats['total'] ?> Applications</span>
+            </div>
+            <div class="table-responsive px-3 pb-3 pt-2">
+                <table class="table hr-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Category</th>
+                            <th class="text-end">Days</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($leaveRequests)): ?>
+                            <tr><td colspan="4" class="text-center py-5 text-muted">No leave applications in this range.</td></tr>
+                        <?php else: ?>
+                            <?php foreach (array_slice($leaveRequests, 0, 8) as $lr):
+                                $lCls = $lr['status'] === 'approved'
+                                    ? 'bg-success-subtle text-success border-success-subtle'
+                                    : ($lr['status'] === 'pending' ? 'bg-warning-subtle text-warning border-warning-subtle' : 'bg-danger-subtle text-danger border-danger-subtle');
+                            ?>
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold text-dark"><?= e($lr['employee_name']) ?></div>
+                                        <div class="text-muted fs-xxs text-truncate" style="max-width:160px;"><?= e($lr['dates_summary']) ?></div>
+                                    </td>
+                                    <td><span class="badge bg-secondary-subtle text-dark rounded-pill"><?= e(leaveTypeLabel($lr['leave_type'])) ?></span></td>
+                                    <td class="text-end fw-bold font-monospace"><?= e($lr['total_days']) ?>d</td>
+                                    <td class="text-center">
+                                        <span class="badge border rounded-pill px-2 py-1 <?= $lCls ?>"><?= ucfirst($lr['status']) ?></span>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>
 </div>
 
 <script>
-function exportData(type) {
+const REPORT_TREND = <?= json_encode($attendanceTrend) ?>;
+const REPORT_LEAVE_CATS = <?= json_encode($leaveByCategory) ?>;
+const REPORT_ROLE_PREFIX = <?= json_encode($rolePrefix) ?>;
+const REPORT_BASE_URL = <?= json_encode(rtrim(url(''), '/')) ?>;
+
+function exportReport(format) {
     const from = document.getElementById('from').value;
-    const to = document.getElementById('to').value;
+    const to   = document.getElementById('to').value;
+    const scope = document.getElementById('reportTypeSelect').value || 'comprehensive';
     if (!from || !to) {
-        alert('Please select both From and To dates.');
+        alert('Please select both From Date and To Date.');
         return;
     }
-    
-    const rolePrefix = '<?= activeRole() === "hr" ? "hr" : "admin" ?>';
-    let baseUrl = '';
-    if (type === 'csv') {
-        baseUrl = `/${rolePrefix}/reports/export-csv`;
-    } else {
-        baseUrl = `/${rolePrefix}/reports/export-pdf`;
-    }
-    
-    window.location.href = `${baseUrl}?from=${from}&to=${to}`;
+    const qs = new URLSearchParams({ from, to, report_type: scope }).toString();
+    window.location.href = `${REPORT_BASE_URL}/${REPORT_ROLE_PREFIX}/reports/export-${format}?${qs}`;
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+    if (typeof Chart === 'undefined') return;
+
+    // 1. Daily Working Hours & Headcount Chart
+    const trendEl = document.getElementById('trendChartCanvas');
+    if (trendEl) {
+        const labels = REPORT_TREND.length ? REPORT_TREND.map(r => r.date) : ['No Data'];
+        const hoursData = REPORT_TREND.length ? REPORT_TREND.map(r => Number(r.hours || 0)) : [0];
+        const countData = REPORT_TREND.length ? REPORT_TREND.map(r => Number(r.count || 0)) : [0];
+
+        new Chart(trendEl, {
+            data: {
+                labels,
+                datasets: [
+                    {
+                        type: 'bar',
+                        label: 'Hours Done',
+                        data: hoursData,
+                        backgroundColor: 'rgba(16, 185, 129, 0.78)',
+                        borderRadius: 8,
+                        yAxisID: 'y',
+                    },
+                    {
+                        type: 'line',
+                        label: 'Clock-ins',
+                        data: countData,
+                        borderColor: '#0ea5e9',
+                        backgroundColor: 'rgba(14, 165, 233, 0.16)',
+                        borderWidth: 2.5,
+                        tension: 0.35,
+                        fill: true,
+                        yAxisID: 'y1',
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { position: 'bottom' } },
+                scales: {
+                    y:  { beginAtZero: true, title: { display: true, text: 'Hours' } },
+                    y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Shifts' } }
+                }
+            }
+        });
+    }
+
+    // 2. Leave Category Breakdown Chart
+    const leaveEl = document.getElementById('leaveChartCanvas');
+    if (leaveEl) {
+        const catLabels = Object.keys(REPORT_LEAVE_CATS);
+        const catValues = Object.values(REPORT_LEAVE_CATS).map(v => Number(v || 0));
+        new Chart(leaveEl, {
+            type: 'doughnut',
+            data: {
+                labels: catLabels,
+                datasets: [{
+                    data: catValues.some(v => v > 0) ? catValues : [1],
+                    backgroundColor: catValues.some(v => v > 0)
+                        ? ['#10b981', '#0ea5e9', '#6366f1', '#f59e0b', '#94a3b8']
+                        : ['#e2e8f0'],
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '64%',
+                plugins: {
+                    legend: { position: 'bottom' },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => catValues.some(v => v > 0) ? ` ${ctx.label}: ${ctx.raw} day(s)` : ' No leaves in period'
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
 </script>

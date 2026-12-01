@@ -104,13 +104,24 @@ class HRController extends Controller
         $statusFilter = $this->input('status');
 
         $usersData = $this->userModel->allWithGroups($pageNo, 15, 'employee', $statusFilter);
+        $db = Database::getInstance();
+        $allGroups = $db->fetchAll("SELECT id, name FROM `groups` ORDER BY name ASC");
+
+        $userGroupMap = [];
+        $userIds = array_column($usersData['data'] ?? [], 'id');
+        if (!empty($userIds)) {
+            $inIds = implode(',', array_map('intval', $userIds));
+            foreach ($db->fetchAll("SELECT user_id, group_id FROM group_members WHERE user_id IN ({$inIds})") as $gm) {
+                $userGroupMap[(int) $gm['user_id']][] = (int) $gm['group_id'];
+            }
+        }
 
         $layout = 'app';
         $title = 'Employee Directory';
         $page = 'employees';
 
         $this->view('hr.employees', compact(
-            'layout', 'title', 'page', 'usersData', 'statusFilter'
+            'layout', 'title', 'page', 'usersData', 'statusFilter', 'allGroups', 'userGroupMap'
         ));
     }
 
@@ -134,6 +145,9 @@ class HRController extends Controller
         $email = trim($this->input('email', ''));
         $name = trim($this->input('name', ''));
         $position = trim($this->input('position', ''));
+        $employmentType = in_array($this->input('employment_type'), ['permanent', 'temporary'], true)
+            ? $this->input('employment_type')
+            : 'permanent';
 
         $errors = $this->validate($_POST, [
             'name' => 'required|max:100',
@@ -153,7 +167,10 @@ class HRController extends Controller
         $token = bin2hex(random_bytes(32));
         $expires = date('Y-m-d H:i:s', strtotime('+48 hours'));
 
-        $userId = $this->userModel->create([
+        $db = Database::getInstance();
+        $hasEmpTypeCol = !empty($db->fetchAll("SHOW COLUMNS FROM `users` LIKE 'employment_type'"));
+
+        $userData = [
             'name' => $name,
             'email' => $email,
             'role' => 'employee',
@@ -163,14 +180,22 @@ class HRController extends Controller
             'invite_token_expires' => $expires,
             'invited_at' => date('Y-m-d H:i:s'),
             'created_by' => $this->auth()['id'] ?? null,
-        ]);
+        ];
+        if ($hasEmpTypeCol) {
+            $userData['employment_type'] = $employmentType;
+        }
 
-        // Automatically initialize default leave balances for the year
-        $db = Database::getInstance();
+        $userId = $this->userModel->create($userData);
+
+        // Initialize leave balances (Permanent gets base annual quotas; Temporary starts at 0 until period leave allocated)
         $year = date('Y');
-        $db->insert('leave_balances', ['user_id' => $userId, 'leave_type' => 'sick', 'year' => $year, 'total_days' => 10.0, 'used_days' => 0.0]);
-        $db->insert('leave_balances', ['user_id' => $userId, 'leave_type' => 'casual', 'year' => $year, 'total_days' => 15.0, 'used_days' => 0.0]);
-        $db->insert('leave_balances', ['user_id' => $userId, 'leave_type' => 'annual', 'year' => $year, 'total_days' => 20.0, 'used_days' => 0.0]);
+        $hasMedicalEnum = $this->hasMedicalLeaveEnum($db);
+        $medKey = $hasMedicalEnum ? 'medical' : 'sick';
+        if ($employmentType === 'permanent') {
+            $db->insert('leave_balances', ['user_id' => $userId, 'leave_type' => $medKey, 'year' => $year, 'total_days' => 10.0, 'used_days' => 0.0]);
+            $db->insert('leave_balances', ['user_id' => $userId, 'leave_type' => 'casual', 'year' => $year, 'total_days' => 15.0, 'used_days' => 0.0]);
+            $db->insert('leave_balances', ['user_id' => $userId, 'leave_type' => 'annual', 'year' => $year, 'total_days' => 20.0, 'used_days' => 0.0]);
+        }
 
         AuditService::log(
             $this->auth()['id'] ?? null,
@@ -239,17 +264,25 @@ class HRController extends Controller
         }
 
         $hireDate = $this->input('hire_date');
+        $db = Database::getInstance();
+        $hasEmpTypeCol = !empty($db->fetchAll("SHOW COLUMNS FROM `users` LIKE 'employment_type'"));
 
-        $this->userModel->update($id, [
+        $updatePayload = [
             'name' => trim($this->input('name')),
             'phone' => trim($this->input('phone', '')),
             'address' => trim($this->input('address', '')),
             'position' => trim($this->input('position')),
             'hire_date' => !empty($hireDate) ? $hireDate : null,
-        ]);
+        ];
+        if ($hasEmpTypeCol) {
+            $updatePayload['employment_type'] = in_array($this->input('employment_type'), ['permanent', 'temporary'], true)
+                ? $this->input('employment_type')
+                : 'permanent';
+        }
+
+        $this->userModel->update($id, $updatePayload);
 
         // Update groups
-        $db = Database::getInstance();
         $db->delete('group_members', ['user_id' => $id]);
         $groups = (array) $this->input('groups', []);
         foreach ($groups as $groupId) {
@@ -490,7 +523,7 @@ class HRController extends Controller
     {
         $db = Database::getInstance();
         $attendance = $db->fetchAll(
-            "SELECT a.*, u.name as employee_name, u.email as employee_email FROM attendance a
+            "SELECT a.*, u.name as employee_name, u.email as employee_email, u.avatar_path FROM attendance a
              INNER JOIN users u ON a.user_id = u.id
              ORDER BY a.clock_in_at DESC LIMIT 100"
         );
@@ -587,5 +620,15 @@ class HRController extends Controller
 
         $this->withSuccess('Shift scheduled successfully.');
         $this->redirect(url('hr/shifts'));
+    }
+
+    private function hasMedicalLeaveEnum(Database $db): bool
+    {
+        try {
+            $col = $db->fetch("SHOW COLUMNS FROM `leave_balances` LIKE 'leave_type'");
+            return $col && stripos((string) ($col['Type'] ?? ''), "'medical'") !== false;
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 }

@@ -79,6 +79,7 @@ $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'csrf', 'role:adm
     $router->get('/reports', 'ReportController@index');
     $router->get('/reports/export-csv', 'ReportController@exportCSV');
     $router->get('/reports/export-pdf', 'ReportController@exportPDF');
+    $router->get('/reports/export-xlsx', 'ReportController@exportXLSX');
 
     // System Settings
     $router->get('/settings', 'AdminController@settings');
@@ -91,6 +92,7 @@ $router->group(['prefix' => '/admin', 'middleware' => ['auth', 'csrf', 'role:adm
     $router->get('/leave-requests', 'LeaveController@adminIndex');
     $router->post('/leave-requests/{id}/approve', 'LeaveController@approve');
     $router->post('/leave-requests/{id}/reject', 'LeaveController@reject');
+    $router->post('/leave-requests/{id}/review-dates', 'LeaveController@reviewDates');
 });
 
 // ========================================
@@ -128,6 +130,7 @@ $router->group(['prefix' => '/hr', 'middleware' => ['auth', 'csrf', 'role:hr']],
     $router->get('/leave-requests', 'LeaveController@hrIndex');
     $router->post('/leave-requests/{id}/approve', 'LeaveController@approve');
     $router->post('/leave-requests/{id}/reject', 'LeaveController@reject');
+    $router->post('/leave-requests/{id}/review-dates', 'LeaveController@reviewDates');
     $router->post('/leave-allocations/general', 'LeaveController@setGeneralAllocation');
     $router->post('/leave-allocations/specific', 'LeaveController@setSpecificAllocation');
     $router->post('/leave-allocations/{id}/delete', 'LeaveController@deleteSpecificAllocation');
@@ -136,6 +139,7 @@ $router->group(['prefix' => '/hr', 'middleware' => ['auth', 'csrf', 'role:hr']],
     $router->get('/reports', 'ReportController@index');
     $router->get('/reports/export-csv', 'ReportController@exportCSV');
     $router->get('/reports/export-pdf', 'ReportController@exportPDF');
+    $router->get('/reports/export-xlsx', 'ReportController@exportXLSX');
 });
 
 // ========================================
@@ -235,6 +239,7 @@ $router->group(['prefix' => '/shared', 'middleware' => ['auth', 'csrf']], functi
 
     // Calendar
     $router->get('/calendar', 'CalendarController@show');
+    $router->get('/calendar/attachment/{id}', 'CalendarController@serveAttachment');
 
     // Meetings
     $router->get('/meetings', 'MeetingController@index');
@@ -267,8 +272,19 @@ $router->group(['prefix' => '/groups', 'middleware' => ['auth', 'csrf']], functi
 // API ROUTES (JSON endpoints for AJAX)
 // ========================================
 $router->group(['prefix' => '/api', 'middleware' => ['auth']], function ($router) {
-    // Calendar events feed
+    // Calendar events feed & Google Calendar-grade CRUD/scheduling APIs
     $router->get('/calendar/events', 'CalendarController@events');
+    $router->post('/calendar/events/create', 'CalendarController@storeEvent');
+    $router->post('/calendar/tasks/create', 'CalendarController@storeTask');
+    $router->post('/calendar/events/reschedule', 'CalendarController@rescheduleEvent');
+    $router->post('/calendar/events/{id}/update', 'CalendarController@updateEvent');
+    $router->post('/calendar/events/{id}/delete', 'CalendarController@deleteEvent');
+    $router->post('/calendar/events/{id}/rsvp', 'CalendarController@rsvpEvent');
+    $router->get('/calendar/availability', 'CalendarController@checkAvailability');
+    $router->post('/calendar/preferences', 'CalendarController@savePreferences');
+    $router->get('/calendar/permissions', 'CalendarController@permissions');
+    $router->post('/calendar/permissions', 'CalendarController@permissions');
+    $router->get('/calendar/reminders/poll', 'CalendarController@pollReminders');
 
     // Notifications
     $router->get('/notifications/unread-count', 'NotificationController@unreadCount');
@@ -283,6 +299,9 @@ $router->group(['prefix' => '/api', 'middleware' => ['auth']], function ($router
 
     // Task status update (Kanban drag)
     $router->post('/tasks/{id}/status', 'TaskController@updateStatus');
+
+    // Fozzy AI Chatbot (HR Portal Assistant)
+    $router->post('/fozzy/chat', 'FozzyController@chat');
 });
 
 // Serve avatars from non-public storage folder

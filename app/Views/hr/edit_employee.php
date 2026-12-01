@@ -54,6 +54,15 @@
                                 <div class="text-danger fs-sm mt-1"><?= e($errors['hire_date']) ?></div>
                             <?php endif; ?>
                         </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="employment_type" class="form-label text-primary">Employment Type</label>
+                            <?php $empType = old('employment_type', $employee['employment_type'] ?? 'permanent'); ?>
+                            <select name="employment_type" id="employment_type" class="form-select bg-input border-color text-primary">
+                                <option value="permanent" <?= $empType === 'permanent' ? 'selected' : '' ?>>Permanent Employee</option>
+                                <option value="temporary" <?= $empType === 'temporary' ? 'selected' : '' ?>>Temporary Employee</option>
+                            </select>
+                        </div>
                     </div>
 
                     <div class="mb-4">

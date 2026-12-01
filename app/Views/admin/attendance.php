@@ -101,7 +101,7 @@
                         <th>CLOCK OUT</th>
                         <th>IP ADDRESS (IN/OUT)</th>
                         <th>BREAK DURATION</th>
-                        <th>TOTAL HOURS</th>
+                        <th>WORKED TIME</th>
                         <th>STATUS</th>
                     </tr>
                 </thead>
@@ -111,7 +111,13 @@
                             <td colspan="7" class="text-center py-5 text-muted">No attendance logs registered for this date.</td>
                         </tr>
                     <?php else: ?>
-                        <?php foreach ($attendance as $log): ?>
+                        <?php $serverTs = time(); ?>
+                        <?php foreach ($attendance as $log):
+                            $workedSec = calculateWorkedSeconds($log, $serverTs);
+                            $breakSec  = calculateBreakSeconds($log, $serverTs);
+                            $isWorking = ($log['status'] === 'clocked_in');
+                            $isOnBreak = ($log['status'] === 'on_break');
+                        ?>
                             <tr>
                                 <td>
                                     <div class="d-flex align-items-center gap-3">
@@ -130,8 +136,30 @@
                                         <div class="text-danger"><i class="bi bi-box-arrow-left me-1"></i><?= e($log['clock_out_ip']) ?></div>
                                     <?php endif; ?>
                                 </td>
-                                <td class="col-timestamp"><?= e($log['break_minutes'] ?: 0) ?> mins</td>
-                                <td class="col-user fw-bold"><?= $log['total_hours'] !== null ? e($log['total_hours']) . ' hrs' : '—' ?></td>
+                                <td class="col-timestamp">
+                                    <?php if ($isOnBreak): ?>
+                                        <span class="live-break-timer fw-bold text-warning" data-base-sec="<?= $breakSec ?>" style="font-family: monospace;">
+                                            <?= formatDurationClock($breakSec) ?>
+                                        </span>
+                                    <?php else: ?>
+                                        <?= $breakSec > 0 ? e(formatDurationHuman($breakSec)) : '0m' ?>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="col-user fw-bold">
+                                    <?php if ($isWorking): ?>
+                                        <span class="live-work-timer text-success" data-base-sec="<?= $workedSec ?>" style="font-family: monospace;">
+                                            <?= formatDurationClock($workedSec) ?>
+                                        </span>
+                                        <span class="badge bg-success ms-1" style="font-size:10px;">LIVE</span>
+                                    <?php elseif ($isOnBreak): ?>
+                                        <span class="text-warning" style="font-family: monospace;">
+                                            <?= formatDurationClock($workedSec) ?>
+                                        </span>
+                                        <span class="badge bg-warning text-dark ms-1" style="font-size:10px;">PAUSED</span>
+                                    <?php else: ?>
+                                        <?= e(formatDurationHuman($workedSec, true)) ?>
+                                    <?php endif; ?>
+                                </td>
                                 <td>
                                     <?= statusBadge($log['status']) ?>
                                     <span class="ms-1"><?= statusBadge($log['attendance_status'] ?: 'on_time') ?></span>
@@ -144,3 +172,20 @@
         </div>
     </div>
 </div>
+<script>
+(() => {
+    const bootMs = Date.now();
+    const pad = n => String(n).padStart(2, '0');
+    const fmt = sec => {
+        const s = Math.max(0, Math.floor(sec));
+        return `${pad(Math.floor(s / 3600))}:${pad(Math.floor((s % 3600) / 60))}:${pad(s % 60)}`;
+    };
+    setInterval(() => {
+        const elapsed = Math.floor((Date.now() - bootMs) / 1000);
+        document.querySelectorAll('.live-work-timer, .live-break-timer').forEach(el => {
+            const base = parseInt(el.dataset.baseSec || '0', 10);
+            el.textContent = fmt(base + elapsed);
+        });
+    }, 1000);
+})();
+</script>

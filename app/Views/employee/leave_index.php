@@ -1,5 +1,11 @@
 <div class="d-flex justify-content-between align-items-center mb-4 fade-in">
-    <h2 class="h4 mb-0 fw-bold">My Leave Requests</h2>
+    <div>
+        <h2 class="h4 mb-0 fw-bold">My Leave Requests</h2>
+        <?php $etype = $employmentType ?? 'permanent'; ?>
+        <span class="badge <?= $etype === 'temporary' ? 'bg-warning text-dark' : 'bg-info text-dark' ?> rounded-pill mt-1">
+            <?= ucfirst($etype) ?> Employee
+        </span>
+    </div>
     <a href="<?= url('employee/leave/create') ?>" class="btn btn-success d-flex align-items-center gap-2">
         <i class="bi bi-calendar-plus-fill"></i>
         <span>Request Leave</span>
@@ -12,16 +18,26 @@
         <div class="col-12">
             <div class="alert alert-warning border border-warning-subtle bg-warning-subtle text-dark mb-0 d-flex align-items-center gap-2">
                 <i class="bi bi-exclamation-triangle-fill text-warning fs-5"></i>
-                <span>HR has not assigned your annual leave quotas for this year yet. You will be able to apply once HR assigns leave days to your account.</span>
+                <span>HR has not assigned your leave quotas yet. You will be able to apply once HR allocates leave days to your account.</span>
             </div>
         </div>
     <?php else: ?>
         <?php foreach ($leaveBalances as $bal): ?>
             <div class="col-md-3 mb-3">
                 <div class="card p-3 h-100" style="background: var(--bg-card); border: 1px solid var(--border-color);">
-                    <span class="text-muted fs-xxs tracking-wider uppercase mb-1"><?= e(ucfirst($bal['leave_type'])) ?> Leave</span>
-                    <h3 class="h4 text-accent fw-bold mb-2"><?= e($bal['remaining_days']) ?> / <?= e($bal['total_days']) ?></h3>
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-muted fs-xxs tracking-wider uppercase"><?= e(leaveTypeLabel($bal['leave_type'])) ?> Leave</span>
+                        <?php if (!empty($bal['is_custom_override'])): ?>
+                            <span class="badge bg-primary-subtle text-primary" style="font-size:10px;">Specific Period</span>
+                        <?php endif; ?>
+                    </div>
+                    <h3 class="h4 text-accent fw-bold mb-1"><?= e($bal['remaining_days']) ?> / <?= e($bal['total_days']) ?></h3>
                     <span class="text-secondary fs-xs">Days remaining</span>
+                    <?php if (!empty($bal['period_start']) && !empty($bal['period_end'])): ?>
+                        <div class="text-muted mt-1" style="font-size:11px;">
+                            <i class="bi bi-calendar-range me-1"></i><?= formatDate($bal['period_start']) ?> – <?= formatDate($bal['period_end']) ?>
+                        </div>
+                    <?php endif; ?>
                 </div>
             </div>
         <?php endforeach; ?>
@@ -39,8 +55,7 @@
                 <thead>
                     <tr class="text-secondary border-color">
                         <th class="ps-4">Leave Type</th>
-                        <th>Start Date</th>
-                        <th>End Date</th>
+                        <th>Selected Dates</th>
                         <th>Duration</th>
                         <th>Reason</th>
                         <th>Status</th>
@@ -50,17 +65,36 @@
                 <tbody>
                     <?php if (empty($leaveRequests)): ?>
                         <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">No leave requests filed yet.</td>
+                            <td colspan="6" class="text-center py-5 text-muted">No leave requests filed yet.</td>
                         </tr>
                     <?php else: ?>
                         <?php foreach ($leaveRequests as $req): ?>
                             <tr class="border-color">
                                 <td class="ps-4">
-                                    <span class="badge bg-secondary"><?= e(ucfirst($req['leave_type'])) ?></span>
+                                    <span class="badge bg-secondary"><?= e(leaveTypeLabel($req['leave_type'])) ?></span>
                                 </td>
-                                <td class="fw-semibold text-secondary"><?= formatDate($req['start_date']) ?></td>
-                                <td class="fw-semibold text-secondary"><?= formatDate($req['end_date']) ?></td>
-                                <td class="fw-bold"><?= e($req['total_days']) ?> days</td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1" style="max-width: 280px;">
+                                        <?php foreach ($req['dates'] ?? [] as $dRow):
+                                            $dCls = $dRow['status'] === 'approved' ? 'bg-success-subtle text-success border-success-subtle'
+                                                  : ($dRow['status'] === 'rejected' ? 'bg-danger-subtle text-danger border-danger-subtle text-decoration-line-through'
+                                                  : 'bg-warning-subtle text-dark border-warning-subtle');
+                                        ?>
+                                            <span class="badge border <?= $dCls ?>" style="font-size: 10.5px;" title="<?= !empty($dRow['review_note']) ? e($dRow['review_note']) : e(ucfirst($dRow['status'])) ?>">
+                                                <?= date('M d', strtotime($dRow['leave_date'])) ?>
+                                                <?php if ($dRow['status'] === 'rejected'): ?><i class="bi bi-x-circle ms-1"></i><?php endif; ?>
+                                            </span>
+                                        <?php endforeach; ?>
+                                    </div>
+                                    <?php foreach ($req['dates'] ?? [] as $dRow): ?>
+                                        <?php if ($dRow['status'] === 'rejected' && !empty($dRow['review_note'])): ?>
+                                            <div class="text-danger mt-1" style="font-size:11px;">
+                                                <strong><?= date('M d', strtotime($dRow['leave_date'])) ?> rejected:</strong> <?= e($dRow['review_note']) ?>
+                                            </div>
+                                        <?php endif; ?>
+                                    <?php endforeach; ?>
+                                </td>
+                                <td class="fw-bold"><?= e($req['total_days']) ?> day(s)</td>
                                 <td class="fs-sm" style="max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="<?= e($req['reason']) ?>">
                                     <?= e($req['reason'] ?: 'No details provided') ?>
                                 </td>

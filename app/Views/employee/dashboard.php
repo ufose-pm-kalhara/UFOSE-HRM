@@ -203,7 +203,7 @@
                     <?php foreach ($leaveBalances as $bal): ?>
                         <div class="mb-3">
                             <div class="d-flex justify-content-between align-items-center mb-1">
-                                <span class="fw-bold fs-xs text-primary"><?= e(ucfirst($bal['leave_type'])) ?> Leave</span>
+                                <span class="fw-bold fs-xs text-primary"><?= e(leaveTypeLabel($bal['leave_type'])) ?> Leave</span>
                                 <span class="fs-xs text-secondary"><?= e($bal['remaining_days']) ?> / <?= e($bal['total_days']) ?> Days</span>
                             </div>
                             <?php 

@@ -104,17 +104,30 @@ class EmployeeController extends Controller
             [$userId, $today]
         );
 
-        // Get current attendance log
+        // Prefer any active open work session first, otherwise today's latest attendance log
         $attendance = $db->fetch(
-            "SELECT * FROM attendance WHERE user_id = ? AND DATE(clock_in_at) = ? ORDER BY id DESC LIMIT 1",
-            [$userId, $today]
+            "SELECT * FROM attendance WHERE user_id = ? AND status IN ('clocked_in','on_break') ORDER BY id DESC LIMIT 1",
+            [$userId]
         );
+        if (!$attendance) {
+            $attendance = $db->fetch(
+                "SELECT * FROM attendance WHERE user_id = ? AND DATE(clock_in_at) = ? ORDER BY id DESC LIMIT 1",
+                [$userId, $today]
+            );
+        }
+
+        $nowTs = time();
+        $workedSeconds = $attendance ? calculateWorkedSeconds($attendance, $nowTs) : 0;
+        $breakSeconds  = $attendance ? calculateBreakSeconds($attendance, $nowTs) : 0;
 
         $layout = 'app';
         $title = 'Work Tracker';
         $page = 'shift';
 
-        $this->view('employee.shift', compact('layout', 'title', 'page', 'scheduledShift', 'attendance'));
+        $this->view('employee.shift', compact(
+            'layout', 'title', 'page',
+            'scheduledShift', 'attendance', 'workedSeconds', 'breakSeconds', 'nowTs'
+        ));
     }
 
     /**
@@ -126,13 +139,13 @@ class EmployeeController extends Controller
         $userId = Session::get('user_id');
         $today = date('Y-m-d');
 
-        // Check if already clocked in today
+        // Check if already actively clocked in
         $attendance = $db->fetch(
-            "SELECT * FROM attendance WHERE user_id = ? AND DATE(clock_in_at) = ? ORDER BY id DESC LIMIT 1",
-            [$userId, $today]
+            "SELECT * FROM attendance WHERE user_id = ? AND status IN ('clocked_in','on_break') ORDER BY id DESC LIMIT 1",
+            [$userId]
         );
 
-        if ($attendance && $attendance['status'] !== 'clocked_out') {
+        if ($attendance) {
             $this->withError('You have already started work.');
             $this->redirect(url('employee/shift'));
             return;
@@ -190,8 +203,8 @@ class EmployeeController extends Controller
         $today = date('Y-m-d');
 
         $attendance = $db->fetch(
-            "SELECT * FROM attendance WHERE user_id = ? AND DATE(clock_in_at) = ? AND status = 'clocked_in' ORDER BY id DESC LIMIT 1",
-            [$userId, $today]
+            "SELECT * FROM attendance WHERE user_id = ? AND status = 'clocked_in' ORDER BY id DESC LIMIT 1",
+            [$userId]
         );
 
         if (!$attendance) {
@@ -218,11 +231,10 @@ class EmployeeController extends Controller
     {
         $db = Database::getInstance();
         $userId = Session::get('user_id');
-        $today = date('Y-m-d');
 
         $attendance = $db->fetch(
-            "SELECT * FROM attendance WHERE user_id = ? AND DATE(clock_in_at) = ? AND status = 'on_break' ORDER BY id DESC LIMIT 1",
-            [$userId, $today]
+            "SELECT * FROM attendance WHERE user_id = ? AND status = 'on_break' ORDER BY id DESC LIMIT 1",
+            [$userId]
         );
 
         if (!$attendance) {
@@ -233,10 +245,10 @@ class EmployeeController extends Controller
 
         $breakStart = strtotime($attendance['break_start_at']);
         $breakEnd = time();
-        $durationSeconds = $breakEnd - $breakStart;
-        $durationMinutes = (int)ceil($durationSeconds / 60);
+        $durationSeconds = max(0, $breakEnd - $breakStart);
+        $durationMinutes = (int) round($durationSeconds / 60);
 
-        $newBreakMinutes = ($attendance['break_minutes'] ?? 0) + $durationMinutes;
+        $newBreakMinutes = (int) ($attendance['break_minutes'] ?? 0) + $durationMinutes;
 
         $db->update('attendance', [
             'status' => 'clocked_in',
@@ -244,9 +256,9 @@ class EmployeeController extends Controller
             'break_minutes' => $newBreakMinutes,
         ], ['id' => $attendance['id']]);
 
-        AuditService::log($userId, 'shift.break_end', 'attendance', $attendance['id'], ['break_duration' => $durationMinutes]);
+        AuditService::log($userId, 'shift.break_end', 'attendance', $attendance['id'], ['break_duration_seconds' => $durationSeconds, 'break_duration' => $durationMinutes]);
 
-        $this->withSuccess('Break ended. Resuming work.');
+        $this->withSuccess('Break ended (' . formatDurationHuman($durationSeconds, true) . '). Resuming work.');
         $this->redirect(url('employee/shift'));
     }
 
@@ -260,8 +272,8 @@ class EmployeeController extends Controller
         $today = date('Y-m-d');
 
         $attendance = $db->fetch(
-            "SELECT * FROM attendance WHERE user_id = ? AND DATE(clock_in_at) = ? AND status IN ('clocked_in','on_break') ORDER BY id DESC LIMIT 1",
-            [$userId, $today]
+            "SELECT * FROM attendance WHERE user_id = ? AND status IN ('clocked_in','on_break') ORDER BY id DESC LIMIT 1",
+            [$userId]
         );
 
         if (!$attendance) {
@@ -272,18 +284,19 @@ class EmployeeController extends Controller
 
         $clockIn = strtotime($attendance['clock_in_at']);
         $clockOut = time();
-        
+
         // Handle if clocked out while on break
-        $breakMinutes = $attendance['break_minutes'] ?? 0;
-        if ($attendance['status'] === 'on_break') {
+        $breakMinutes = (int) ($attendance['break_minutes'] ?? 0);
+        $activeBreakSeconds = 0;
+        if ($attendance['status'] === 'on_break' && !empty($attendance['break_start_at'])) {
             $breakStart = strtotime($attendance['break_start_at']);
-            $breakMinutes += (int)ceil(($clockOut - $breakStart) / 60);
+            $activeBreakSeconds = max(0, $clockOut - $breakStart);
+            $breakMinutes += (int) round($activeBreakSeconds / 60);
         }
 
-        $totalHours = round((($clockOut - $clockIn) / 3600) - ($breakMinutes / 60), 2);
-        if ($totalHours < 0) {
-            $totalHours = 0;
-        }
+        $grossSeconds = max(0, $clockOut - $clockIn);
+        $workedSeconds = max(0, $grossSeconds - ($breakMinutes * 60));
+        $totalHours = round($workedSeconds / 3600, 2);
 
         // Check if early leave
         $attendanceStatus = $attendance['attendance_status'];
@@ -303,16 +316,19 @@ class EmployeeController extends Controller
 
         $db->update('attendance', [
             'status' => 'clocked_out',
-            'clock_out_at' => date('Y-m-d H:i:s'),
+            'clock_out_at' => date('Y-m-d H:i:s', $clockOut),
             'clock_out_ip' => $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1',
             'break_minutes' => $breakMinutes,
             'total_hours' => $totalHours,
             'attendance_status' => $attendanceStatus,
         ], ['id' => $attendance['id']]);
 
-        AuditService::log($userId, 'shift.clock_out', 'attendance', $attendance['id'], ['total_hours' => $totalHours]);
+        AuditService::log($userId, 'shift.clock_out', 'attendance', $attendance['id'], [
+            'total_hours' => $totalHours,
+            'worked_seconds' => $workedSeconds,
+        ]);
 
-        $this->withSuccess('Work ended successfully! Total Hours: ' . $totalHours);
+        $this->withSuccess('Work ended! Time worked: ' . formatDurationHuman($workedSeconds, true));
         $this->redirect(url('employee/shift'));
     }
 

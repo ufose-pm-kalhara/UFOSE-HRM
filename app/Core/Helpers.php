@@ -277,9 +277,96 @@ function formatDateTime(?string $date, string $format = 'M d, Y h:i A'): string
 function formatHours(?float $hours): string
 {
     if ($hours === null) return '—';
-    $h = floor($hours);
-    $m = round(($hours - $h) * 60);
+    $totalMinutes = (int) round(max(0, $hours) * 60);
+    $h = intdiv($totalMinutes, 60);
+    $m = $totalMinutes % 60;
     return "{$h}h {$m}m";
+}
+
+/**
+ * Calculate exact net worked seconds from an attendance record.
+ * Works accurately for active ('clocked_in', 'on_break') and completed shifts.
+ */
+function calculateWorkedSeconds(array $log, ?int $nowTs = null): int
+{
+    if (empty($log['clock_in_at'])) {
+        return 0;
+    }
+    $now = $nowTs ?? time();
+    $startTs = strtotime((string) $log['clock_in_at']);
+    if (!$startTs) {
+        return 0;
+    }
+
+    $status = (string) ($log['status'] ?? '');
+    if ($status === 'clocked_out' && !empty($log['clock_out_at'])) {
+        $endTs = strtotime((string) $log['clock_out_at']);
+        $gross = max(0, ($endTs ?: $now) - $startTs);
+        $breakSec = max(0, (int) ($log['break_minutes'] ?? 0) * 60);
+        // Clamp break if brief test shift was rounded
+        if ($breakSec > $gross && !empty($log['total_hours'])) {
+            return (int) round((float) $log['total_hours'] * 3600);
+        }
+        return max(0, $gross - $breakSec);
+    }
+
+    if ($status === 'on_break' && !empty($log['break_start_at'])) {
+        $breakStartTs = strtotime((string) $log['break_start_at']) ?: $now;
+        $grossUntilBreak = max(0, $breakStartTs - $startTs);
+        $prevBreakSec = max(0, (int) ($log['break_minutes'] ?? 0) * 60);
+        return max(0, $grossUntilBreak - $prevBreakSec);
+    }
+
+    $gross = max(0, $now - $startTs);
+    $breakSec = max(0, (int) ($log['break_minutes'] ?? 0) * 60);
+    return max(0, $gross - $breakSec);
+}
+
+/**
+ * Calculate current active break seconds if on_break, otherwise stored break seconds.
+ */
+function calculateBreakSeconds(array $log, ?int $nowTs = null): int
+{
+    $now = $nowTs ?? time();
+    $baseSec = max(0, (int) ($log['break_minutes'] ?? 0) * 60);
+    if (($log['status'] ?? '') === 'on_break' && !empty($log['break_start_at'])) {
+        $bs = strtotime((string) $log['break_start_at']);
+        if ($bs && $now > $bs) {
+            $baseSec += ($now - $bs);
+        }
+    }
+    return $baseSec;
+}
+
+/**
+ * Format seconds as digital stopwatch "HH:MM:SS"
+ */
+function formatDurationClock(int $seconds): string
+{
+    $s = max(0, $seconds);
+    $h = intdiv($s, 3600);
+    $m = intdiv($s % 3600, 60);
+    $sec = $s % 60;
+    return sprintf('%02d:%02d:%02d', $h, $m, $sec);
+}
+
+/**
+ * Format seconds as readable time e.g. "2h 15m 10s" or "15m 20s"
+ */
+function formatDurationHuman(int $seconds, bool $includeSeconds = false): string
+{
+    $s = max(0, $seconds);
+    $h = intdiv($s, 3600);
+    $m = intdiv($s % 3600, 60);
+    $sec = $s % 60;
+
+    if ($h > 0) {
+        return $includeSeconds ? "{$h}h {$m}m {$sec}s" : "{$h}h {$m}m";
+    }
+    if ($m > 0) {
+        return $includeSeconds ? "{$m}m {$sec}s" : ($sec > 0 ? "{$m}m {$sec}s" : "{$m}m");
+    }
+    return "{$sec}s";
 }
 
 /**
@@ -354,4 +441,19 @@ function statusBadge(string $status): string
     $label = ucwords(str_replace('_', ' ', $status));
 
     return "<span class=\"badge bg-{$color}\">{$label}</span>";
+}
+
+/**
+ * Display human-friendly leave type label ('sick' -> 'Medical')
+ */
+function leaveTypeLabel(?string $type): string
+{
+    $t = strtolower(trim((string) $type));
+    if ($t === 'sick' || $t === 'medical') {
+        return 'Medical';
+    }
+    if ($t === 'special') {
+        return 'Special / Training';
+    }
+    return ucfirst($t ?: 'Leave');
 }

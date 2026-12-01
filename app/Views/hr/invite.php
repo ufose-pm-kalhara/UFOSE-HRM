@@ -32,6 +32,15 @@
                         <?php endif; ?>
                     </div>
 
+                    <div class="mb-3">
+                        <label for="employment_type" class="form-label text-primary">Employment Type</label>
+                        <select name="employment_type" id="employment_type" class="form-select bg-input border-color text-primary">
+                            <option value="permanent" <?= old('employment_type', 'permanent') === 'permanent' ? 'selected' : '' ?>>Permanent Employee</option>
+                            <option value="temporary" <?= old('employment_type') === 'temporary' ? 'selected' : '' ?>>Temporary Employee</option>
+                        </select>
+                        <small class="text-muted fs-xs">Temporary employees receive period-specific leave allocations rather than annual general quotas.</small>
+                    </div>
+
                     <div class="d-flex justify-content-between mt-4">
                         <a href="<?= url('hr/employees') ?>" class="btn btn-outline-secondary">Cancel</a>
                         <button type="submit" class="btn btn-success d-flex align-items-center gap-2">

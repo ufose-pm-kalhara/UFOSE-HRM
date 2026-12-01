@@ -45,7 +45,8 @@ $__label  = isset($__r['label']) ? (string)$__r['label'] : 'Animated robot masco
 .rbt[data-s=love] .rbt-ring{animation-duration:.65s}
 @keyframes rbt-ring{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.9);opacity:0}}
 .rbt-bub{opacity:0;transition:opacity .35s}
-.rbt[data-s=think] #rbt-bThink,.rbt[data-s=wave] #rbt-bHi{opacity:1}
+.rbt[data-s=think] #rbt-bThink{opacity:1}
+#rbt-bHi{display:none!important}
 .rbt-dot{animation:rbt-dot 1s ease-in-out infinite}
 @keyframes rbt-dot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-10px)}}
 .rbt-hrt{left:0;top:0;width:12.195%;aspect-ratio:100/80;opacity:0}

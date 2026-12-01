@@ -33,13 +33,71 @@
                 <div class="hr-robot-box" onclick="cycleHrRobotState()" title="Click to interact with UFOSE Assistant">
                     <?php
                     $robot = [
-                        'state' => 'idle',
+                        'state' => 'wave',
                         'auto'  => true,
                         'width' => '230px',
                         'label' => 'Animated robot mascot',
                     ];
                     include dirname(__DIR__) . '/partials/robot.php';
                     ?>
+                </div>
+                <div class="hr-robot-greet-bubble is-visible" id="hrRobotGreetingBubble" aria-live="polite">
+                    <svg class="hr-bubble-svg" viewBox="0 0 280 120" preserveAspectRatio="none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="hrBubRim" x1="100%" y1="30%" x2="0%" y2="70%">
+                                <stop offset="0%" stop-color="#0ea5e9"/>
+                                <stop offset="52%" stop-color="#60a5fa"/>
+                                <stop offset="100%" stop-color="#a855f7"/>
+                            </linearGradient>
+                            <linearGradient id="hrBubFill" x1="100%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="rgba(186, 230, 253, 0.78)"/>
+                                <stop offset="50%" stop-color="rgba(240, 249, 255, 0.68)"/>
+                                <stop offset="100%" stop-color="rgba(233, 213, 255, 0.72)"/>
+                            </linearGradient>
+                            <linearGradient id="hrBubSheen" x1="100%" y1="0%" x2="25%" y2="85%">
+                                <stop offset="0%" stop-color="rgba(255, 255, 255, 0.85)"/>
+                                <stop offset="48%" stop-color="rgba(255, 255, 255, 0.25)"/>
+                                <stop offset="100%" stop-color="rgba(255, 255, 255, 0)"/>
+                            </linearGradient>
+                            <linearGradient id="hrRayGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fde047"/>
+                                <stop offset="55%" stop-color="#fb923c"/>
+                                <stop offset="100%" stop-color="#ea580c"/>
+                            </linearGradient>
+                            <filter id="hrBubShadow" x="-12%" y="-15%" width="128%" height="145%">
+                                <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#0f172a" flood-opacity="0.18"/>
+                            </filter>
+                        </defs>
+                        <!-- Mirrored 3D Glass Bubble Body + Curved Bottom-Right Tail pointing to Robot -->
+                        <g filter="url(#hrBubShadow)" transform="translate(280, 0) scale(-1, 1)">
+                            <path d="M52,26 H216 C240,26 254,42 254,62 C254,82 240,98 216,98 H64 C52,98 44,98 37,103 C28,109 21,114 19,113 C17,111 22,102 25,95 C17,88 14,76 14,62 C14,42 28,26 52,26 Z"
+                                  fill="url(#hrBubFill)" stroke="url(#hrBubRim)" stroke-width="3.2" stroke-linejoin="round"/>
+                            <!-- Inner 3D Glossy Bevel Rim -->
+                            <path d="M53,30 H215 C236,30 249,44 249,62 C249,80 236,94 215,94 H62 C51,94 43,94 36,99 C30,103 26,106 24,106 C25,103 28,97 30,93 C22,86 19,75 19,62 C19,44 32,30 53,30 Z"
+                                  fill="none" stroke="rgba(255, 255, 255, 0.72)" stroke-width="1.6"/>
+                            <!-- Diagonal Glass Sheen -->
+                            <path d="M52,28 H155 L112,96 H64 C52,96 44,96 37,101 L23,110 L27,94 C19,87 16,75 16,62 C16,43 30,28 52,28 Z"
+                                  fill="url(#hrBubSheen)" opacity="0.65"/>
+                            <!-- Specular Highlight Arc -->
+                            <path d="M26,56 C27,41 37,33 54,32" fill="none" stroke="rgba(255, 255, 255, 0.94)" stroke-width="3.2" stroke-linecap="round"/>
+                        </g>
+                        <!-- 3 Glossy 3D Pop Rays at Top-Left -->
+                        <g class="hr-bub-rays" transform="translate(280, 0) scale(-1, 1)">
+                            <path d="M236,6 C239,4 244,5 244,9 L241,24 C240,27 236,27 235,24 L232,10 C231,7 233,6 236,6 Z" fill="url(#hrRayGrad)" stroke="#c2410c" stroke-width="0.9"/>
+                            <path d="M255,15 C258,14 261,17 259,20 L248,32 C246,34 243,32 244,29 L250,17 C251,15 253,15 255,15 Z" fill="url(#hrRayGrad)" stroke="#c2410c" stroke-width="0.9"/>
+                            <path d="M266,32 C268,34 267,38 264,39 L250,41 C247,41 246,38 249,36 L261,31 C263,30 265,31 266,32 Z" fill="url(#hrRayGrad)" stroke="#c2410c" stroke-width="0.9"/>
+                        </g>
+                    </svg>
+                    <div class="hr-bubble-inner">
+                        <div class="hr-bubble-msg is-active" id="hrBubbleMsg1">
+                            <div class="hr-greet-title"><span id="robotGreetingText">Good Morning</span>, <?= e(auth()['name']) ?>! 👋</div>
+                            <div class="hr-greet-sub">Welcome to HR Portal</div>
+                        </div>
+                        <div class="hr-bubble-msg" id="hrBubbleMsg2">
+                            <div class="hr-greet-title">I am Fozzy 🤖</div>
+                            <div class="hr-greet-sub">What are we gonna do today?</div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -265,21 +323,62 @@ document.addEventListener('DOMContentLoaded', function() {
     const hour = new Date().getHours();
     const greetingText = document.getElementById('timeGreetingText');
     const greetingIcon = document.getElementById('timeGreetingIcon');
+    const robotGreetingText = document.getElementById('robotGreetingText');
+
+    let greetPhrase = 'Good Morning';
+    let greetEmoji = '☀️';
+    if (hour >= 5 && hour < 12) {
+        greetPhrase = 'Good Morning';
+        greetEmoji = '☀️';
+    } else if (hour >= 12 && hour < 17) {
+        greetPhrase = 'Good Afternoon';
+        greetEmoji = '🌤️';
+    } else if (hour >= 17 && hour < 22) {
+        greetPhrase = 'Good Evening';
+        greetEmoji = '🌙';
+    } else {
+        greetPhrase = 'Good Night';
+        greetEmoji = '✨';
+    }
 
     if (greetingText && greetingIcon) {
-        if (hour >= 5 && hour < 12) {
-            greetingText.textContent = 'Good Morning';
-            greetingIcon.textContent = '☀️';
-        } else if (hour >= 12 && hour < 17) {
-            greetingText.textContent = 'Good Afternoon';
-            greetingIcon.textContent = '🌤️';
-        } else if (hour >= 17 && hour < 22) {
-            greetingText.textContent = 'Good Evening';
-            greetingIcon.textContent = '🌙';
-        } else {
-            greetingText.textContent = 'Good Night';
-            greetingIcon.textContent = '✨';
-        }
+        greetingText.textContent = greetPhrase;
+        greetingIcon.textContent = greetEmoji;
+    }
+    if (robotGreetingText) {
+        robotGreetingText.textContent = greetPhrase;
+    }
+
+    // Sync robot greeting bubble & two-step Fozzy message animation with wave state
+    const robotStage = document.getElementById('rbt-stage');
+    const robotBubble = document.getElementById('hrRobotGreetingBubble');
+    const msg1 = document.getElementById('hrBubbleMsg1');
+    const msg2 = document.getElementById('hrBubbleMsg2');
+    let fozzyMsgTimer = null;
+
+    if (robotStage && robotBubble && msg1 && msg2) {
+        const showGreetingStep = function() {
+            msg1.classList.add('is-active');
+            msg2.classList.remove('is-active');
+        };
+        const showFozzyStep = function() {
+            msg1.classList.remove('is-active');
+            msg2.classList.add('is-active');
+        };
+        const syncBubble = function() {
+            const isWaving = robotStage.dataset.s === 'wave';
+            if (fozzyMsgTimer) {
+                clearTimeout(fozzyMsgTimer);
+                fozzyMsgTimer = null;
+            }
+            robotBubble.classList.toggle('is-visible', isWaving);
+            if (isWaving) {
+                showGreetingStep();
+                fozzyMsgTimer = setTimeout(showFozzyStep, 2100);
+            }
+        };
+        syncBubble();
+        new MutationObserver(syncBubble).observe(robotStage, { attributes: true, attributeFilter: ['data-s'] });
     }
 
     // Live filter on Recent Employees table when typing in topbar search

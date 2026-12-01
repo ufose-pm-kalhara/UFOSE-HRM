@@ -1,16 +1,31 @@
-<!-- Hero Banner -->
+<!-- Hero Banner with Fozzy Bot -->
 <div class="row mb-4 fade-in">
     <div class="col-12">
-        <div class="dashboard-hero-card">
-            <div class="hero-content">
-                <p class="hero-greeting">Welcome back,</p>
-                <h1 class="hero-title">Welcome to <span class="hero-brand">UFOSE HRM</span></h1>
-                <div class="hero-divider"></div>
-                <p class="hero-description">Use the sidebar links to navigate and manage employee rosters,<br>shift attendance, leaves, tasks, and meetings.</p>
+        <div class="hr-hero-banner hr-hero-banner--full hr-hero-banner--centered-bot">
+            <div class="hr-hero-bg-wrap">
+                <img src="<?= asset('img/welcomebg.png') ?>" alt="" class="hr-hero-bg-photo">
             </div>
-            <div class="hero-image-container">
-                <img src="<?= asset('img/loginbgre.png') ?>" alt="Forest Illustration" class="hero-bg-img">
+
+            <div class="hr-hero-left">
+                <div class="hr-greeting-pill">
+                    <span class="hr-pill-icon" id="timeGreetingIcon">☀️</span>
+                    <span><span id="timeGreetingText">Good Morning</span>, <?= e(auth()['name'] ?? 'Admin') ?> 👋</span>
+                </div>
+
+                <h1 class="hr-hero-title">
+                    Welcome to
+                    <span class="hr-brand-accent">UFOSE HRM</span>
+                </h1>
+
+                <p class="hr-hero-subtitle">
+                    Use the sidebar links to navigate and manage employee rosters, shift attendance, leaves, tasks, and meetings.
+                </p>
             </div>
+
+            <?php
+            $fozzyWelcomeSub = 'Welcome to Admin Portal';
+            include dirname(__DIR__) . '/partials/fozzy_hero_robot.php';
+            ?>
         </div>
     </div>
 </div>
@@ -124,3 +139,5 @@
         </div>
     </div>
 </div>
+
+<?php include dirname(__DIR__) . '/partials/fozzy_chat_popup.php'; ?>

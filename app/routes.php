@@ -172,6 +172,16 @@ $router->group(['prefix' => '/accountant', 'middleware' => ['auth', 'csrf', 'rol
     $router->get('/reports', 'AccountantController@reports');
     $router->get('/reports/export-csv', 'AccountantController@exportReportCSV');
     $router->get('/reports/export-pdf', 'AccountantController@exportReportPDF');
+
+    // Industry-Standard Financial Statements (P&L, Balance Sheet, Cash Flow)
+    $router->get('/statements', 'FinancialStatementController@index');
+    $router->post('/statements/store', 'FinancialStatementController@storeStatement');
+    $router->post('/statements/items/store', 'FinancialStatementController@storeItem');
+    $router->post('/statements/items/{id}/update', 'FinancialStatementController@updateItem');
+    $router->post('/statements/items/{id}/delete', 'FinancialStatementController@deleteItem');
+    $router->post('/statements/{id}/delete', 'FinancialStatementController@deleteStatement');
+    $router->get('/statements/export-xlsx', 'FinancialStatementController@exportXLSX');
+    $router->get('/statements/export-pdf', 'FinancialStatementController@exportPDF');
 });
 
 // ========================================

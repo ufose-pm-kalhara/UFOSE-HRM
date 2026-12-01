@@ -1,15 +1,31 @@
+<!-- Hero Banner with Fozzy Bot -->
 <div class="row mb-4 fade-in">
     <div class="col-12">
-        <div class="dashboard-hero-card">
-            <div class="hero-content">
-                <p class="hero-greeting">Financial Management Suite</p>
-                <h1 class="hero-title">Welcome to <span class="hero-brand">Accounting Control</span></h1>
-                <div class="hero-divider"></div>
-                <p class="hero-description">Manage project budgets, staff salaries, company allocations, expenses,<br>and profit entries with real-time financial tracking.</p>
+        <div class="hr-hero-banner hr-hero-banner--full hr-hero-banner--centered-bot">
+            <div class="hr-hero-bg-wrap">
+                <img src="<?= asset('img/welcomebg.png') ?>" alt="" class="hr-hero-bg-photo">
             </div>
-            <div class="hero-image-container">
-                <img src="<?= asset('img/loginbgre.png') ?>" alt="Financial Illustration" class="hero-bg-img">
+
+            <div class="hr-hero-left">
+                <div class="hr-greeting-pill">
+                    <span class="hr-pill-icon" id="timeGreetingIcon">☀️</span>
+                    <span><span id="timeGreetingText">Good Morning</span>, <?= e(auth()['name'] ?? 'Accountant') ?> 👋</span>
+                </div>
+
+                <h1 class="hr-hero-title">
+                    Welcome to
+                    <span class="hr-brand-accent">Accounting Control</span>
+                </h1>
+
+                <p class="hr-hero-subtitle">
+                    Manage project budgets, staff salaries, company allocations, expenses, and profit entries with real-time financial tracking.
+                </p>
             </div>
+
+            <?php
+            $fozzyWelcomeSub = 'Welcome to Accounting Control';
+            include dirname(__DIR__) . '/partials/fozzy_hero_robot.php';
+            ?>
         </div>
     </div>
 </div>
@@ -120,3 +136,5 @@
         </div>
     </div>
 </div>
+
+<?php include dirname(__DIR__) . '/partials/fozzy_chat_popup.php'; ?>

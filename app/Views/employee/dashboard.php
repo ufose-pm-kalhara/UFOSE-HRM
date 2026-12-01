@@ -1,30 +1,36 @@
-<!-- Hero Banner -->
+<!-- Hero Banner with Fozzy Bot -->
 <div class="row mb-4 fade-in">
     <div class="col-12">
-        <div class="dashboard-hero-card">
-            <div class="hero-content">
-                <div class="animated-greeting-box mb-2">
-                    <span id="timeGreetingIcon">☀️</span>
-                    <span id="timeGreetingText">Good Morning</span>,
-                    <span class="animated-greeting-name"><?= e(auth()['name']) ?></span>
+        <div class="hr-hero-banner hr-hero-banner--full">
+            <div class="hr-hero-bg-wrap">
+                <img src="<?= asset('img/welcomebg.png') ?>" alt="" class="hr-hero-bg-photo">
+            </div>
+
+            <div class="hr-hero-left">
+                <div class="hr-greeting-pill">
+                    <span class="hr-pill-icon" id="timeGreetingIcon">☀️</span>
+                    <span><span id="timeGreetingText">Good Morning</span>, <?= e(auth()['name']) ?> 👋</span>
                 </div>
-                <h1 class="hero-title mb-2">
-                    Welcome back to <span class="hero-brand">UFOSE HRM</span>
+
+                <h1 class="hr-hero-title">
+                    Welcome back to
+                    <span class="hr-brand-accent">UFOSE HRM</span>
                 </h1>
-                <div class="hero-divider mb-3"></div>
-                <p class="hero-description animated-subtext mb-3">
+
+                <p class="hr-hero-subtitle">
                     Have a productive day today. Here is your personalized employee dashboard summary.
                 </p>
-                <div class="mt-3">
-                    <a href="<?= url('employee/shift') ?>" class="btn btn-success d-inline-flex align-items-center gap-2 py-2 px-4 rounded-pill shadow-sm">
-                        <i class="bi bi-stopwatch-fill"></i>
-                        <span class="fw-semibold">Open Work Tracker</span>
-                    </a>
-                </div>
+
+                <a href="<?= url('employee/shift') ?>" class="hr-explore-btn">
+                    <span>Open Work Tracker</span>
+                    <span class="hr-btn-arrow"><i class="bi bi-stopwatch-fill"></i></span>
+                </a>
             </div>
-            <div class="hero-image-container">
-                <img src="<?= asset('img/loginbgre.png') ?>" alt="Forest Banner" class="hero-bg-img">
-            </div>
+
+            <?php
+            $fozzyWelcomeSub = 'Welcome to Employee Portal';
+            include dirname(__DIR__) . '/partials/fozzy_hero_robot.php';
+            ?>
         </div>
     </div>
 </div>
@@ -286,26 +292,4 @@
     </div>
 </div>
 
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    const hour = new Date().getHours();
-    const greetingText = document.getElementById('timeGreetingText');
-    const greetingIcon = document.getElementById('timeGreetingIcon');
-    
-    if (greetingText && greetingIcon) {
-        if (hour >= 5 && hour < 12) {
-            greetingText.textContent = 'Good Morning';
-            greetingIcon.textContent = '☀️';
-        } else if (hour >= 12 && hour < 17) {
-            greetingText.textContent = 'Good Afternoon';
-            greetingIcon.textContent = '🌤️';
-        } else if (hour >= 17 && hour < 22) {
-            greetingText.textContent = 'Good Evening';
-            greetingIcon.textContent = '🌙';
-        } else {
-            greetingText.textContent = 'Good Night';
-            greetingIcon.textContent = '✨';
-        }
-    }
-});
-</script>
+<?php include dirname(__DIR__) . '/partials/fozzy_chat_popup.php'; ?>

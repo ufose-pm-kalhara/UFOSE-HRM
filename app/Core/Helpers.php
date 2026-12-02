@@ -136,16 +136,21 @@ function activeRole(): string
     $privilegedRoles = array_values(array_filter($roles, fn($r) => $r !== 'employee'));
 
     if (!empty($privilegedRoles)) {
-        $uri = $_SERVER['REQUEST_URI'] ?? '';
+        $rawUri = $_SERVER['REQUEST_URI'] ?? '/';
+        $uriPath = parse_url($rawUri, PHP_URL_PATH) ?: '/';
+        $basePath = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+        if ($basePath !== '/' && $basePath !== '.' && $basePath !== '' && stripos($uriPath, $basePath) === 0) {
+            $uriPath = substr($uriPath, strlen($basePath));
+        }
+        $routePath = '/' . trim((string) $uriPath, '/');
 
-        // If user is currently browsing an HR route and has HR role
-        if (strpos($uri, '/hr') !== false && in_array('hr', $privilegedRoles, true)) {
+        // Only auto-sync active_role when strictly visiting /hr* or /accountant* portal routes
+        if (preg_match('#^/hr(?:/|$)#', $routePath) && in_array('hr', $privilegedRoles, true)) {
             Session::set('active_role', 'hr');
             return 'hr';
         }
 
-        // If user is currently browsing an Accountant route and has Accountant role
-        if (strpos($uri, '/accountant') !== false && in_array('accountant', $privilegedRoles, true)) {
+        if (preg_match('#^/accountant(?:/|$)#', $routePath) && in_array('accountant', $privilegedRoles, true)) {
             Session::set('active_role', 'accountant');
             return 'accountant';
         }
@@ -228,27 +233,52 @@ function avatar(?string $path): string
 {
     if (!empty($path)) {
         // Strip any duplicated leading slashes
-        $cleanPath = ltrim($path, '/');
+        $cleanPath = ltrim(str_replace('\\', '/', $path), '/');
 
         $publicFilePath = dirname(__DIR__, 2) . '/assets/uploads/' . $cleanPath;
         $storageFilePath = dirname(__DIR__, 2) . '/storage/uploads/' . $cleanPath;
 
-        // If file exists in assets/uploads, serve directly as static asset
-        if (file_exists($publicFilePath)) {
-            return asset('uploads/' . $cleanPath);
+        // If file exists in assets/uploads, ensure world-readable perms for Apache/Nginx and serve statically
+        if (is_file($publicFilePath)) {
+            if (PHP_OS_FAMILY === 'Windows') {
+                return asset('uploads/' . $cleanPath);
+            }
+            $perms = @fileperms($publicFilePath);
+            if ($perms !== false && ($perms & 0004) === 0) {
+                @chmod($publicFilePath, 0644);
+                $perms = @fileperms($publicFilePath);
+            }
+            if ($perms === false || ($perms & 0004) !== 0) {
+                return asset('uploads/' . $cleanPath);
+            }
+            return url('media/avatar/' . rawurlencode(basename($cleanPath)));
         }
 
-        // If file exists in storage/uploads, sync copy to assets/uploads and serve
-        if (file_exists($storageFilePath)) {
+        // If file exists in storage/uploads, sync copy to assets/uploads with 0644 permissions
+        if (is_file($storageFilePath)) {
             $publicDir = dirname($publicFilePath);
             if (!is_dir($publicDir)) {
                 @mkdir($publicDir, 0755, true);
             }
-            @copy($storageFilePath, $publicFilePath);
-            return asset('uploads/' . $cleanPath);
+            @chmod($publicDir, 0755);
+
+            if (@copy($storageFilePath, $publicFilePath) && is_file($publicFilePath)) {
+                @chmod($publicFilePath, 0644);
+                if (PHP_OS_FAMILY === 'Windows') {
+                    return asset('uploads/' . $cleanPath);
+                }
+                $perms = @fileperms($publicFilePath);
+                if ($perms === false || ($perms & 0004) !== 0) {
+                    return asset('uploads/' . $cleanPath);
+                }
+            }
+
+            // Serve through PHP route that is never blocked by .htaccess ^storage/ rules
+            return url('media/avatar/' . rawurlencode(basename($cleanPath)));
         }
 
-        return url('storage/uploads/' . $cleanPath);
+        // Missing on disk — return default placeholder cleanly without triggering 404/403
+        return asset('img/default-avatar.svg');
     }
     return asset('img/default-avatar.svg');
 }

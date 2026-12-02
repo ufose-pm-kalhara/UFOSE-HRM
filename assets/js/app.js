@@ -35,6 +35,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     
+    // Move Bootstrap modals directly under <body> so transformed/animated containers never trap them behind .modal-backdrop
+    document.querySelectorAll('.modal').forEach((modalEl) => {
+        if (modalEl.parentElement !== document.body) {
+            document.body.appendChild(modalEl);
+        }
+    });
+    document.addEventListener('show.bs.modal', (e) => {
+        const modalEl = e.target;
+        if (modalEl && modalEl.classList && modalEl.classList.contains('modal') && modalEl.parentElement !== document.body) {
+            document.body.appendChild(modalEl);
+        }
+    });
+
     // Inject CSRF tokens into AJAX requests if setup
     const csrfMeta = document.querySelector('meta[name="csrf-token"]');
     if (csrfMeta) {

@@ -225,20 +225,26 @@ class Controller
 
         $fullDir = dirname(__DIR__, 2) . '/storage/uploads/' . trim($targetDir, '/');
         if (!is_dir($fullDir)) {
-            mkdir($fullDir, 0755, true);
+            @mkdir($fullDir, 0755, true);
         }
+        @chmod($fullDir, 0755);
 
         $fullPath = $fullDir . '/' . $filename;
         if (!move_uploaded_file($file['tmp_name'], $fullPath)) {
             throw new \RuntimeException('Failed to upload file.');
         }
+        @chmod($fullPath, 0644);
 
         // Also copy to assets/uploads for direct static serving
         $publicDir = dirname(__DIR__, 2) . '/assets/uploads/' . trim($targetDir, '/');
         if (!is_dir($publicDir)) {
             @mkdir($publicDir, 0755, true);
         }
-        @copy($fullPath, $publicDir . '/' . $filename);
+        @chmod($publicDir, 0755);
+        $publicPath = $publicDir . '/' . $filename;
+        if (@copy($fullPath, $publicPath)) {
+            @chmod($publicPath, 0644);
+        }
 
         return trim($targetDir, '/') . '/' . $filename;
     }

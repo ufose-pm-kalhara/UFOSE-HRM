@@ -1445,10 +1445,21 @@ body.hr-portal-ui .content-area {
 /* ---------- Cross-Portal Modern 3D Frosted Design (Admin, Accountant, Employee, PM, Shared & HR Subpages) ---------- */
 
 /* Role Switcher inside Dark-Emerald Floating Sidebar */
+body.hr-portal-ui .role-switcher-wrapper {
+    position: relative;
+    z-index: 40 !important;
+    overflow: visible !important;
+}
+
 body.hr-portal-ui .role-switcher-card {
     background: rgba(255, 255, 255, 0.08) !important;
     border: 1px solid rgba(56, 242, 120, 0.22) !important;
     border-radius: 14px !important;
+    overflow: visible !important;
+}
+
+body.hr-portal-ui .role-switcher-card .dropdown-menu {
+    z-index: 1080 !important;
 }
 
 /* Dashboard Hero Cards (Admin, Accountant, Employee, PM) */

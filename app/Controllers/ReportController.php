@@ -7,6 +7,7 @@ namespace App\Controllers;
 
 use App\Core\Controller;
 use App\Core\Database;
+use App\Services\AttendanceService;
 use App\Services\XlsxExportService;
 
 class ReportController extends Controller
@@ -656,6 +657,7 @@ class ReportController extends Controller
     private function buildReportDataset(string $from, string $to): array
     {
         $db = Database::getInstance();
+        AttendanceService::autoClockOutExpired($db);
         $nowTs = time();
 
         $hasEmpType = !empty($db->fetchAll("SHOW COLUMNS FROM `users` LIKE 'employment_type'"));

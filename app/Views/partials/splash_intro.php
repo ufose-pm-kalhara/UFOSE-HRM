@@ -85,7 +85,6 @@ html.ufose-intro-seen #ufose-splash-screen {
     <?php if ($useChristmasVideoReveal): ?>
         <video id="ufoseSplashVideo"
                src="<?= asset('img/revealChristmas.mp4') ?>"
-               autoplay
                playsinline
                webkit-playsinline
                preload="auto"
@@ -137,6 +136,7 @@ html.ufose-intro-seen #ufose-splash-screen {
     var hasStarted = false;
     var startWatchdog = null;
     var fallbackTimer = null;
+    var playbackAttempted = false;
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function dismiss() {
@@ -144,6 +144,7 @@ html.ufose-intro-seen #ufose-splash-screen {
         dismissed = true;
         if (startWatchdog) clearTimeout(startWatchdog);
         if (fallbackTimer) clearTimeout(fallbackTimer);
+        window.removeEventListener('keydown', unmuteOnGesture);
         if (video) {
             try { video.pause(); } catch(e) {}
         }
@@ -155,7 +156,21 @@ html.ufose-intro-seen #ufose-splash-screen {
         }, 650);
     }
 
+    function unmuteOnGesture() {
+        if (dismissed || !video || !video.muted) return;
+        try {
+            video.defaultMuted = false;
+            video.muted = false;
+            video.volume = 1.0;
+            var p = video.play();
+            if (p && typeof p.catch === 'function') {
+                p.catch(function() {});
+            }
+        } catch(e) {}
+    }
+
     splash.addEventListener('click', dismiss);
+    window.addEventListener('keydown', unmuteOnGesture);
 
     if (reduce || !video) {
         dismiss();
@@ -164,14 +179,22 @@ html.ufose-intro-seen #ufose-splash-screen {
 
     video.defaultMuted = false;
     video.muted = false;
+    video.volume = 1.0;
     video.playsInline = true;
 
     function tryPlay() {
-        if (dismissed) return;
+        if (dismissed || (playbackAttempted && hasStarted)) return;
+        playbackAttempted = true;
         try {
+            video.muted = false;
+            video.volume = 1.0;
             var p = video.play();
             if (p && typeof p.catch === 'function') {
-                p.catch(function() {
+                p.catch(function(err) {
+                    if (err && err.name === 'AbortError') {
+                        playbackAttempted = false;
+                        return;
+                    }
                     // If browser blocks unmuted autoplay on fresh load, fall back to muted autoplay so the video still plays
                     if (!video.muted) {
                         video.muted = true;
@@ -195,11 +218,15 @@ html.ufose-intro-seen #ufose-splash-screen {
         fallbackTimer = setTimeout(dismiss, ms);
     });
 
-    video.addEventListener('canplay', tryPlay);
+    video.addEventListener('canplay', function() {
+        if (!hasStarted) tryPlay();
+    });
     video.addEventListener('ended', dismiss);
     video.addEventListener('error', dismiss);
 
-    tryPlay();
+    if (video.readyState >= 2) {
+        tryPlay();
+    }
 
     // If video fails to start playing within 4s (e.g. unreachable file/codec), move to page without hanging
     startWatchdog = setTimeout(function() {

@@ -8,6 +8,7 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Core\Database;
 use App\Models\User;
+use App\Services\AttendanceService;
 use App\Services\AuditService;
 
 class HRController extends Controller
@@ -25,6 +26,7 @@ class HRController extends Controller
     public function dashboard(): void
     {
         $db = Database::getInstance();
+        AttendanceService::autoClockOutExpired($db);
         $today = date('Y-m-d');
 
         $pendingLeaves = (int) $db->fetchColumn(
@@ -522,6 +524,7 @@ class HRController extends Controller
     public function attendance(): void
     {
         $db = Database::getInstance();
+        AttendanceService::autoClockOutExpired($db);
         $attendance = $db->fetchAll(
             "SELECT a.*, u.name as employee_name, u.email as employee_email, u.avatar_path FROM attendance a
              INNER JOIN users u ON a.user_id = u.id

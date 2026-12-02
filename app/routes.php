@@ -332,7 +332,8 @@ $router->group(['prefix' => '/api', 'middleware' => ['auth']], function ($router
     $router->post('/fozzy/chat', 'FozzyController@chat');
 });
 
-// Serve avatars from non-public storage folder
+// Serve avatars cleanly (both public /media/avatar and legacy /storage/uploads routes)
+$router->get('/media/avatar/{filename}', 'FileController@serveAvatar');
 $router->get('/storage/uploads/avatars/{filename}', 'FileController@serveAvatar');
 $router->get('/storage/uploads/{filename}', 'FileController@serveAvatar');
 

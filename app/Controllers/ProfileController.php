@@ -108,9 +108,11 @@ class ProfileController extends Controller
                 if ($avatarPath) {
                     $user = $this->userModel->find($userId);
                     if (!empty($user['avatar_path'])) {
-                        $oldPath = dirname(__DIR__, 2) . '/storage/uploads/' . $user['avatar_path'];
-                        if (file_exists($oldPath) && is_file($oldPath)) {
-                            @unlink($oldPath);
+                        $oldRel = ltrim((string) $user['avatar_path'], '/');
+                        foreach ([dirname(__DIR__, 2) . '/storage/uploads/' . $oldRel, dirname(__DIR__, 2) . '/assets/uploads/' . $oldRel] as $oldFile) {
+                            if (is_file($oldFile)) {
+                                @unlink($oldFile);
+                            }
                         }
                     }
                     $updateData['avatar_path'] = $avatarPath;
@@ -191,10 +193,12 @@ class ProfileController extends Controller
             if ($avatarPath) {
                 // Delete old avatar file if it exists and is not default
                 $user = $this->userModel->find($userId);
-                if ($user['avatar_path']) {
-                    $oldPath = dirname(__DIR__, 2) . '/storage/uploads/' . $user['avatar_path'];
-                    if (file_exists($oldPath) && is_file($oldPath)) {
-                        unlink($oldPath);
+                if (!empty($user['avatar_path'])) {
+                    $oldRel = ltrim((string) $user['avatar_path'], '/');
+                    foreach ([dirname(__DIR__, 2) . '/storage/uploads/' . $oldRel, dirname(__DIR__, 2) . '/assets/uploads/' . $oldRel] as $oldFile) {
+                        if (is_file($oldFile)) {
+                            @unlink($oldFile);
+                        }
                     }
                 }
 

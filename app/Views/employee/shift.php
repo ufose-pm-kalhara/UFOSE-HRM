@@ -182,6 +182,9 @@ $initBreakSec = (int) ($breakSeconds ?? ($attendance ? calculateBreakSeconds($at
     const isOnBreak     = <?= $isOnBreak ? 'true' : 'false' ?>;
     const initWorkSec   = <?= (int) $initWorkSec ?>;
     const initBreakSec  = <?= (int) $initBreakSec ?>;
+    <?php $clockInTsVal = ($isActive && !empty($attendance['clock_in_at'])) ? (int) strtotime((string) $attendance['clock_in_at']) : 0; ?>
+    const clockInElapsedBase = <?= $clockInTsVal > 0 ? max(0, (int) $serverTs - $clockInTsVal) : 0 ?>;
+    let autoClosedTriggered = false;
 
     function pad2(n) { return String(n).padStart(2, '0'); }
 
@@ -215,6 +218,14 @@ $initBreakSec = (int) ($breakSeconds ?? ($attendance ? calculateBreakSeconds($at
         const clockEl = document.getElementById('realTimeClock');
         if (clockEl) {
             clockEl.textContent = colomboFmt.format(serverNow);
+        }
+
+        if (isWorking || isOnBreak) {
+            if (!autoClosedTriggered && (clockInElapsedBase + elapsedSinceLoad) >= 86400) {
+                autoClosedTriggered = true;
+                window.location.reload();
+                return;
+            }
         }
 
         if (isWorking) {

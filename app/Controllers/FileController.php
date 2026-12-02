@@ -15,7 +15,8 @@ class FileController extends Controller
     public function serveAvatar(string $filename): void
     {
         // Extract clean filename and relative subpath if provided
-        $cleanFilename = basename($filename);
+        $decoded = rawurldecode($filename);
+        $cleanFilename = basename($decoded);
         $baseDir = dirname(__DIR__, 2) . '/storage/uploads/';
         $publicDir = dirname(__DIR__, 2) . '/assets/uploads/';
 
@@ -23,33 +24,36 @@ class FileController extends Controller
         $possiblePaths = [
             $publicDir . 'avatars/' . $cleanFilename,
             $baseDir . 'avatars/' . $cleanFilename,
-            $baseDir . $filename,
+            $baseDir . ltrim($decoded, '/'),
             $baseDir . $cleanFilename,
         ];
 
         $filePath = null;
         foreach ($possiblePaths as $path) {
-            if (file_exists($path) && is_file($path)) {
+            if (is_file($path)) {
                 $filePath = $path;
                 break;
             }
         }
 
+        while (ob_get_level() > 0) {
+            @ob_end_clean();
+        }
+
         if ($filePath) {
             $finfo = new \finfo(FILEINFO_MIME_TYPE);
-            $mimeType = $finfo->file($filePath);
+            $mimeType = $finfo->file($filePath) ?: 'application/octet-stream';
 
             header("Content-Type: {$mimeType}");
             header("Content-Length: " . filesize($filePath));
-            header("Cache-Control: no-cache, must-revalidate");
-            header("Pragma: no-cache");
+            header("Cache-Control: public, max-age=86400");
             readfile($filePath);
             exit;
         }
 
         // Fallback to default avatar SVG if file doesn't exist
         $defaultAvatar = dirname(__DIR__, 2) . '/assets/img/default-avatar.svg';
-        if (file_exists($defaultAvatar)) {
+        if (is_file($defaultAvatar)) {
             header("Content-Type: image/svg+xml");
             readfile($defaultAvatar);
             exit;

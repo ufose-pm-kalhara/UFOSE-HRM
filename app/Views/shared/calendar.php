@@ -28,10 +28,7 @@ $extraUsersCount = max(0, count($allUsers ?? []) - 3);
 $todayDate = date('Y-m-d');
 
 $avatarUrlFor = function (?string $avatarPath): string {
-    if (!empty($avatarPath)) {
-        return url('storage/uploads/' . ltrim($avatarPath, '/'));
-    }
-    return asset('img/default-avatar.svg');
+    return avatar($avatarPath);
 };
 
 $allowedCats = $capabilities['allowed_categories'] ?? ['personal', 'meeting', 'custom'];

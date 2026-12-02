@@ -8,6 +8,7 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Core\Database;
 use App\Core\Session;
+use App\Services\AttendanceService;
 use App\Services\AuditService;
 
 class EmployeeController extends Controller
@@ -18,6 +19,7 @@ class EmployeeController extends Controller
     public function dashboard(): void
     {
         $db = Database::getInstance();
+        AttendanceService::autoClockOutExpired($db);
         $userId = Session::get('user_id');
         $today = date('Y-m-d');
 
@@ -92,6 +94,7 @@ class EmployeeController extends Controller
     public function shiftClock(): void
     {
         $db = Database::getInstance();
+        AttendanceService::autoClockOutExpired($db);
         $userId = Session::get('user_id');
         $today = date('Y-m-d');
 
@@ -136,6 +139,7 @@ class EmployeeController extends Controller
     public function clockIn(): void
     {
         $db = Database::getInstance();
+        AttendanceService::autoClockOutExpired($db);
         $userId = Session::get('user_id');
         $today = date('Y-m-d');
 
@@ -199,6 +203,7 @@ class EmployeeController extends Controller
     public function breakStart(): void
     {
         $db = Database::getInstance();
+        AttendanceService::autoClockOutExpired($db);
         $userId = Session::get('user_id');
         $today = date('Y-m-d');
 
@@ -230,6 +235,7 @@ class EmployeeController extends Controller
     public function breakEnd(): void
     {
         $db = Database::getInstance();
+        AttendanceService::autoClockOutExpired($db);
         $userId = Session::get('user_id');
 
         $attendance = $db->fetch(
@@ -268,6 +274,7 @@ class EmployeeController extends Controller
     public function clockOut(): void
     {
         $db = Database::getInstance();
+        AttendanceService::autoClockOutExpired($db);
         $userId = Session::get('user_id');
         $today = date('Y-m-d');
 
@@ -338,6 +345,7 @@ class EmployeeController extends Controller
     public function shiftHistory(): void
     {
         $db = Database::getInstance();
+        AttendanceService::autoClockOutExpired($db);
         $userId = Session::get('user_id');
 
         $history = $db->fetchAll(

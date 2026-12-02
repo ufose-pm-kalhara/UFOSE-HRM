@@ -45,7 +45,7 @@
             ?>
 
             <?php if (count($availableRoles) > 1): ?>
-                <div class="px-3 mb-3">
+                <div class="px-3 mb-3 role-switcher-wrapper">
                     <div class="role-switcher-card p-2 rounded-3"
                         style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.08);">
                         <div class="d-flex align-items-center justify-content-between mb-1 px-1">
@@ -57,6 +57,7 @@
                         </div>
                         <form action="<?= url('shared/profile/switch-role') ?>" method="POST" id="roleSwitcherForm">
                             <?= csrf_field() ?>
+                            <input type="hidden" name="role" id="roleSwitcherTarget" value="<?= e($currentActiveRole) ?>">
                             <div class="dropdown w-100">
                                 <button type="button"
                                     class="btn btn-sm w-100 d-flex align-items-center justify-content-between text-white fw-semibold rounded-2 px-2.5 py-1.5"
@@ -69,10 +70,11 @@
                                     <i class="bi bi-chevron-down fs-xs text-muted"></i>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-dark w-100 shadow-lg border-0 mt-1 p-1 rounded-3"
-                                    style="background: #0d1510; border: 1px solid rgba(0,230,118,0.15) !important;">
+                                    style="background: #0d1510; border: 1px solid rgba(0,230,118,0.15) !important; z-index: 1080;">
                                     <?php foreach ($availableRoles as $r): ?>
                                         <li>
-                                            <button type="submit" name="role" value="<?= $r ?>"
+                                            <button type="button"
+                                                onclick="const f = document.getElementById('roleSwitcherForm'); document.getElementById('roleSwitcherTarget').value = '<?= e($r) ?>'; f.submit();"
                                                 class="dropdown-item d-flex align-items-center justify-content-between rounded-2 px-2.5 py-1.5 <?= $r === $currentActiveRole ? 'active fw-bold text-success' : 'text-light' ?>"
                                                 style="font-size: 12.5px; color: #e0e7e1 !important;">
                                                 <span class="d-flex align-items-center gap-2">
@@ -730,7 +732,7 @@
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <!-- App JS -->
-    <script src="<?= asset('js/app.js') ?>"></script>
+    <script src="<?= asset('js/app.js') ?>?v=<?= @filemtime(dirname(__DIR__, 3) . '/assets/js/app.js') ?: '1' ?>"></script>
     <?php include dirname(__DIR__) . '/partials/theme_effects.php'; ?>
 </body>
 

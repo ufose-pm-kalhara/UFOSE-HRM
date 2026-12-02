@@ -9,6 +9,7 @@ use App\Core\Controller;
 use App\Core\Database;
 use App\Core\Session;
 use App\Models\User;
+use App\Services\AttendanceService;
 use App\Services\AuditService;
 
 class AdminController extends Controller
@@ -31,6 +32,7 @@ class AdminController extends Controller
 
         // Get today's attendance count
         $db = Database::getInstance();
+        AttendanceService::autoClockOutExpired($db);
         $today = date('Y-m-d');
 
         $activeShifts = (int) $db->fetchColumn(
@@ -598,6 +600,7 @@ class AdminController extends Controller
     public function attendance(): void
     {
         $db = Database::getInstance();
+        AttendanceService::autoClockOutExpired($db);
 
         $dateFilter = $this->input('date', date('Y-m-d'));
         $statusFilter = $this->input('status');
